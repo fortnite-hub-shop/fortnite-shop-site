@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortnite Item Shop · 07/12/2026</title>
+<style>
+  :root {
+    --zoom: 0.8;
+    --bg: #070b16;
+    --line: rgba(255,255,255,.08);
+    --muted: #8fa0c2;
+    --cyan: #4fe3e4;
+    --gold: #eaf6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); scroll-behavior: smooth; }
+  body {
+    zoom: var(--zoom);
+    min-height: 100vh;
+    font-family: "Segoe UI", "Arial Hebrew", Arial, sans-serif;
+    color: #eaf0ff;
+    background:
+      radial-gradient(1400px 520px at 12% -6%, rgba(79,227,228,.16), transparent 60%),
+      radial-gradient(1200px 520px at 92% -2%, rgba(180,91,234,.18), transparent 60%),
+      linear-gradient(180deg, #0a1022 0%, #070b16 45%, #070b16 100%);
+    background-attachment: fixed;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ---------- sticky top ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7,11,22,.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { max-width: 2400px; margin: 0 auto; padding: 16px 34px 12px; }
+  .row1 { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { display: flex; align-items: center; gap: 18px; min-width: 0; }
+  .logo {
+    width: 54px; height: 54px; border-radius: 15px; flex: none;
+    background: linear-gradient(135deg, #4fe3e4, #7c4dff 60%, #f26bd8);
+    display: grid; place-items: center; font-size: 28px;
+    box-shadow: 0 10px 34px rgba(79,227,228,.3);
+  }
+  h1 {
+    font-size: 30px; letter-spacing: .5px; line-height: 1; white-space: nowrap;
+    background: linear-gradient(90deg, #fff, #9fe9ff 55%, #d3b6ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-transform: uppercase;
+  }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 7px; }
+  .sub b { color: #dfe9ff; font-weight: 600; }
+  .stats { display: flex; gap: 10px; flex: none; }
+  .stat {
+    min-width: 92px; padding: 8px 14px; border-radius: 12px; text-align: center;
+    background: rgba(255,255,255,.045); border: 1px solid var(--line);
+  }
+  .stat b { display: block; font-size: 21px; line-height: 1.1; color: #fff; }
+  .stat span { font-size: 11.5px; color: var(--muted); }
+
+  .row2 { display: flex; align-items: center; gap: 12px; margin-top: 13px; flex-wrap: wrap; }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 13px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.045); border: 1px solid var(--line);
+    color: #cfe0ff; white-space: nowrap;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #7e8aa5; flex: none; }
+  .status.ok .dot { background: #3ddc97; box-shadow: 0 0 10px #3ddc97; }
+  .status.err .dot { background: #ff5d7a; box-shadow: 0 0 10px #ff5d7a; }
+  .status.loading .dot { background: #ffd166; animation: pulse 1s infinite; }
+  .status.updated .dot { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+  .next { font-size: 12.5px; color: #7f8fb0; white-space: nowrap; }
+  .spacer { flex: 1; }
+
+  .search {
+    width: 240px; max-width: 42vw; padding: 8px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.055); border: 1px solid var(--line);
+    color: #fff; outline: none; transition: border-color .15s, background .15s;
+  }
+  .search::placeholder { color: #7283a6; }
+  .search:focus { border-color: rgba(79,227,228,.55); background: rgba(79,227,228,.07); }
+  .btn {
+    padding: 8px 14px; border-radius: 999px; color: #eaf0ff;
+    background: rgba(255,255,255,.055); border: 1px solid var(--line);
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .btn:hover { background: rgba(79,227,228,.14); border-color: rgba(79,227,228,.45); }
+  .btn:active { transform: scale(.97); }
+  .btn.spin { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg) } }
+
+  .zoom { display: flex; align-items: center; gap: 3px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+  .zoom button {
+    border: 0; background: transparent; color: #9fb0d0; font-size: 12.5px;
+    padding: 5px 9px; border-radius: 999px; transition: .15s;
+  }
+  .zoom button:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .zoom button.active { background: var(--cyan); color: #04222a; font-weight: 700; }
+
+  /* ---------- chips ---------- */
+  .wrap { max-width: 2400px; margin: 0 auto; padding: 0 34px 60px; }
+  .chips { display: flex; gap: 9px; overflow-x: auto; padding: 20px 0 6px; scrollbar-width: thin; }
+  .chip {
+    flex: none; display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 13px; border-radius: 999px; font-size: 13.5px; color: #c7d4ee;
+    background: rgba(255,255,255,.045); border: 1px solid var(--line);
+    transition: .15s;
+  }
+  .chip:hover { background: rgba(79,227,228,.13); border-color: rgba(79,227,228,.4); color: #fff; }
+  .chip b { font-size: 11.5px; color: #8fa0c2; background: rgba(255,255,255,.07); padding: 1px 7px; border-radius: 999px; }
+
+  /* ---------- sections ---------- */
+  section { margin-top: 34px; scroll-margin-top: 190px; }
+  .sec-head { display: flex; align-items: baseline; gap: 13px; margin: 0 4px 16px; }
+  .bar { width: 7px; height: 26px; border-radius: 5px; align-self: center; }
+  .sec-head h2 { font-size: 24px; font-weight: 700; }
+  .sec-head .en { color: #7f8fb0; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.2px; }
+  .sec-head .count {
+    margin-inline-start: auto; font-size: 13px; color: #93a3c4;
+    background: rgba(255,255,255,.05); border: 1px solid var(--line);
+    padding: 3px 11px; border-radius: 999px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 15px; }
+
+  .card {
+    position: relative; border-radius: 15px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+    border: 1px solid rgba(255,255,255,.08);
+    display: flex; flex-direction: column;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .card:before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+    background: var(--c); opacity: .95;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--c) 55%, transparent);
+    box-shadow: 0 16px 34px rgba(0,0,0,.45), 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent);
+  }
+  .thumb {
+    position: relative; aspect-ratio: 1 / 1; display: grid; place-items: center;
+    background: radial-gradient(120% 90% at 50% 34%, color-mix(in srgb, var(--c) 22%, transparent), rgba(0,0,0,0) 70%);
+    padding: 8px;
+  }
+  .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(0,0,0,.45)); }
+  .badges { position: absolute; top: 9px; inset-inline-start: 9px; display: flex; gap: 5px; z-index: 2; flex-wrap: wrap; }
+  .badge { font-size: 10px; font-weight: 700; letter-spacing: .5px; padding: 3px 7px; border-radius: 6px; }
+  .badge.new { background: var(--cyan); color: #04222a; }
+  .badge.sale { background: #ff5d7a; color: #2a0009; }
+  .badge.bundle { background: rgba(255,255,255,.16); color: #fff; }
+  .info { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 3px; min-height: 78px; }
+  .name { font-size: 14px; font-weight: 600; line-height: 1.26; color: #fff; }
+  .type { font-size: 11px; color: #8fa0c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .price { margin-top: auto; display: flex; align-items: center; gap: 6px; padding-top: 5px; }
+  .coin { width: 14px; height: 14px; border-radius: 50%; background: #bfefff; box-shadow: inset 0 -3px 0 #6cc6e6; flex: none; }
+  .now { font-size: 15px; font-weight: 700; color: var(--gold); }
+  .was { font-size: 11.5px; color: #7686a6; text-decoration: line-through; }
+
+  .empty { margin: 70px auto; text-align: center; color: #9fb0d0; font-size: 18px; }
+  footer {
+    margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
+    color: #6f7f9f; font-size: 12.5px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+  footer a { color: #9fe9ff; }
+  footer a:hover { text-decoration: underline; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 90px);
+    z-index: 100; padding: 12px 22px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    background: linear-gradient(90deg, #4fe3e4, #8b5cf6); color: #06121f;
+    box-shadow: 0 14px 40px rgba(79,227,228,.35);
+    opacity: 0; transition: transform .35s ease, opacity .35s ease; pointer-events: none;
+  }
+  #toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+  @media (max-width: 900px) {
+    .topbar-inner, .wrap { padding-left: 16px; padding-right: 16px; }
+    h1 { font-size: 22px; }
+    .logo { width: 44px; height: 44px; font-size: 22px; }
+    .stats { display: none; }
+    .next { display: none; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; }
+    section { scroll-margin-top: 170px; }
+  }
+</style>
+<script>window.__SHOP_MODEL__={"hash":"d15de1b288190706","date":"2026-12-07T00:00:00Z","savedAt":1796601600000,"total":373,"deals":20,"items":[{"n":"Hey Ya!","s":"ג׳אם טראק · Outkast","i":"https://cdn.fortnite-api.com/tracks/08946d5fab0f06d8.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Rat Lantern","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_463_streetrat/featured.png","c":"#2f9be0","p":300,"r":300,"ne":false,"bu":false,"sec":"backblings"},{"n":"Titanium Baseball Bat","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_heatervillamiss/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Firebrand +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_862_athena_commando_f_elastic_c/featured.png","c":"#f08a2c","p":1800,"r":1800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Poker Face","s":"ג׳אם טראק · Lady Gaga","i":"https://cdn.fortnite-api.com/tracks/c87588fd0a3ff8a9.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Imagined Order Hush +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_interorbit_shock/featured.png","c":"#b45bea","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Heathens","s":"ג׳אם טראק · Twenty One Pilots","i":"https://cdn.fortnite-api.com/tracks/00b76967b09b168a.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"CHIHIRO","s":"ג׳אם טראק · Billie Eilish","i":"https://cdn.fortnite-api.com/tracks/f9ab906f8b71a1a2.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Snow Star","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_181_snowninjamale/featured.png","c":"#b45bea","p":300,"r":300,"ne":false,"bu":false,"sec":"backblings"},{"n":"Nike Air Force 1 '07 'Dirty Triple White'","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_yukongladrusset/featured.png","c":"#4fae3e","p":1200,"r":1200,"ne":false,"bu":false,"sec":"shoes"},{"n":"XO Tour Llif3","s":"ג׳אם טראק · Lil Uzi Vert","i":"https://cdn.fortnite-api.com/tracks/773dca9c3a04615b.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Hotline Bling","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_mowerseemride/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Great White Sword","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_swansmog/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":true,"bu":false,"sec":"pickaxes"},{"n":"Blinding Lights","s":"ג׳אם טראק · The Weeknd","i":"https://cdn.fortnite-api.com/tracks/d543cc293b4b49f3.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Dreamy Keys","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_tangle/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Branded Brawler","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_448_athena_commando_m_bannerc/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Rockstar","s":"ג׳אם טראק · LISA","i":"https://cdn.fortnite-api.com/tracks/04a094918afe52c3.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Double Fang","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_540_python/featured.png","c":"#2f9be0","p":300,"r":300,"ne":false,"bu":false,"sec":"backblings"},{"n":"The Mandalorian (Pen & Ink) Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/d74f312d1fe7ac7a/renderimage_0.png","c":"#3d7bff","p":2000,"r":3600,"ne":false,"bu":true,"sec":"instruments"},{"n":"The Power Of Love","s":"ג׳אם טראק · Huey Lewis & The News","i":"https://cdn.fortnite-api.com/tracks/32c90afd6a72defd.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Toxicity","s":"ג׳אם טראק · System Of A Down","i":"https://cdn.fortnite-api.com/tracks/9454f718a0154273.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Daisy 2.0","s":"ג׳אם טראק · Ashnikko ft. Hatsune Miku","i":"https://cdn.fortnite-api.com/tracks/fee2ca6a7cb5b07b.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Starships","s":"ג׳אם טראק · Nicki Minaj","i":"https://cdn.fortnite-api.com/tracks/a1ce941a9da0468d.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"back to friends","s":"ג׳אם טראק · sombr","i":"https://cdn.fortnite-api.com/tracks/b4832b2be2da935d.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Snowstrike +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_329_athena_commando_f_snowninja/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Nothing Else Matters","s":"ג׳אם טראק · Metallica","i":"https://cdn.fortnite-api.com/tracks/ec70a816344ac34f.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Lil Uzi Vert Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/d561e5f2b0adcf56/renderimage_0.png","c":"#4fe3e4","p":3200,"r":7100,"ne":false,"bu":true,"sec":"instruments"},{"n":"Sweet Child O' Mine","s":"ג׳אם טראק · Guns N' Roses","i":"https://cdn.fortnite-api.com/tracks/f50f70fa74b94855.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"LISA Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/8cb360e0e00c7652/renderimage_0.png","c":"#4fe3e4","p":2500,"r":3500,"ne":false,"bu":true,"sec":"tracks"},{"n":"I'll Believe in Anything","s":"ג׳אם טראק · Wolf Parade","i":"https://cdn.fortnite-api.com/tracks/7b1fe5c2b22fcd6f.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Hedron +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_730_athena_commando_m_stars/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Mercedes-Benz 190E Evo II","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/c6adb39d690cc634/renderimage_0.png","c":"#c8c8c8","p":2400,"r":2400,"ne":false,"bu":true,"sec":"cars"},{"n":"What You Saying","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_rookgeckorye/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Starfield","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_338_starwalker/featured.png","c":"#b45bea","p":500,"r":500,"ne":false,"bu":false,"sec":"backblings"},{"n":"Bad Romance","s":"ג׳אם טראק · Lady Gaga","i":"https://cdn.fortnite-api.com/tracks/d1676a9af3505b2b.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Snow Striker","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_666_athena_commando_m_arcticcamo/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Arctica +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_648_athena_commando_f_msalpine/featured.png","c":"#2f9be0","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Ain't No Rest For The Wicked","s":"ג׳אם טראק · Cage The Elephant","i":"https://cdn.fortnite-api.com/tracks/e07fa254070f4bb7.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Grogu","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_gallonbag/featured.png","c":"#3d7bff","p":600,"r":600,"ne":false,"bu":false,"sec":"backblings"},{"n":"I'm So ATL","s":"ג׳אם טראק · Bankroll Ni","i":"https://cdn.fortnite-api.com/tracks/5fd87f8af8748490.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Hatsune Miku Cyclone Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/c1aa699f4fd0af7f/renderimage_0.png","c":"#4fe3e4","p":1500,"r":1500,"ne":false,"bu":true,"sec":"cars"},{"n":"Miku's Mic +1","s":"כלי נגינה","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_peonypizza_mic/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":false,"bu":false,"sec":"instruments"},{"n":"Locked Out Of Heaven","s":"ג׳אם טראק · Bruno Mars","i":"https://cdn.fortnite-api.com/tracks/319fe95a9b3cc988.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Modern Summit","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_440_msalpine/featured.png","c":"#2f9be0","p":300,"r":300,"ne":false,"bu":false,"sec":"backblings"},{"n":"Pick Axis","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_id_527_stars/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Sexy And I Know It","s":"ג׳אם טראק · LMFAO","i":"https://cdn.fortnite-api.com/tracks/307670a5071b9dde.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Lucid Dreams","s":"ג׳אם טראק · Juice WRLD","i":"https://cdn.fortnite-api.com/tracks/800a642356f1957b.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Ain't It Fun","s":"ג׳אם טראק · Paramore","i":"https://cdn.fortnite-api.com/tracks/e00f743c051bef87.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Industry Baby","s":"ג׳אם טראק · Lil Nas X ft. Jack Harlow","i":"https://cdn.fortnite-api.com/tracks/3678021d7024f882.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Headlock +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_900_athena_commando_m_famine/featured.png","c":"#2f9be0","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Arctic Intel","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_668_athena_commando_m_arcticcamo_gray/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"future base","s":"ג׳אם טראק · Kizuna AI","i":"https://cdn.fortnite-api.com/tracks/13fe6fb52796cf68.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Toxic","s":"ג׳אם טראק · Britney Spears","i":"https://cdn.fortnite-api.com/tracks/dd6bae817c1802f0.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"EVIL J0RDAN","s":"ג׳אם טראק · Playboi Carti","i":"https://cdn.fortnite-api.com/tracks/2be51782d70b2693.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Marshall Never More Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/aa3b9daa7edff9ec/renderimage_0.png","c":"#4fe3e4","p":2000,"r":3200,"ne":false,"bu":true,"sec":"bundles"},{"n":"Road Flair","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_097_bikerfemale/featured.png","c":"#2f9be0","p":200,"r":200,"ne":false,"bu":false,"sec":"backblings"},{"n":"All Eyez On Me","s":"ג׳אם טראק · 2Pac ft. Big Syke","i":"https://cdn.fortnite-api.com/tracks/47768b546bc25500.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Skibidi","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_hugeleap/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":true,"bu":false,"sec":"emotes"},{"n":"There She Goes","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_dailydose/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Barbarian","s":"ג׳אם טראק · Juice WRLD","i":"https://cdn.fortnite-api.com/tracks/b50ea9c72098d1c9.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Drake Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/75c2bb0c0d2f8dbc/renderimage_0.png","c":"#4fe3e4","p":2400,"r":3600,"ne":false,"bu":true,"sec":"tracks"},{"n":"Rizart's Locker Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/27b4e440dee818bb/renderimage_0.png","c":"#2f9be0","p":2000,"r":3300,"ne":false,"bu":true,"sec":"bundles"},{"n":"The Boy & Drizzy Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/ff09e334656bbb29/renderimage_0.png","c":"#4fe3e4","p":2800,"r":5300,"ne":false,"bu":true,"sec":"tracks"},{"n":"Chew Toy","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_id_215_pug/featured.png","c":"#4fae3e","p":500,"r":500,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Usada Pekora & Shirakami Fubuki Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/47bfe79f53ed3627/renderimage_0.png","c":"#4fe3e4","p":3400,"r":8200,"ne":false,"bu":true,"sec":"instruments"},{"n":"Social Climber","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_repetition/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"VENTURE BUNDLE","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/d7a9ad310fee0b13/renderimage_0.png","c":"#b45bea","p":2100,"r":4300,"ne":false,"bu":true,"sec":"bundles"},{"n":"OIIA OIIA (Spinning Cat)","s":"ג׳אם טראק · W&W","i":"https://cdn.fortnite-api.com/tracks/86b1f6f8fba1ea34.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Daddy GOAT","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_mowerseemtile/featured.png","c":"#4fe3e4","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"Wishing Well","s":"ג׳אם טראק · Juice WRLD","i":"https://cdn.fortnite-api.com/tracks/45dcbe529aab4260.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Edge Factor Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/35f906359a1c05f8/renderimage_0.png","c":"#b45bea","p":2300,"r":4600,"ne":false,"bu":true,"sec":"bundles"},{"n":"Air Jordan 4 Retro OG 'Cave Stone'","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_resolveparlormesa/featured.png","c":"#4fae3e","p":1000,"r":1000,"ne":false,"bu":false,"sec":"shoes"},{"n":"Saikyo Megami (最強女神†ウーサペコラ)","s":"ג׳אם טראק · Usada Pekora","i":"https://cdn.fortnite-api.com/tracks/1ed7e649ba3498b3.jpg","c":"#8b5cf6","p":500,"r":500,"ne":true,"bu":false,"sec":"tracks"},{"n":"Porsche 911 GT3 RS (Pyro Red)","s":"רכב","i":"https://fortnite-api.com/images/cosmetics/cars/wheel_rl160red/large.png","c":"#4fae3e","p":400,"r":400,"ne":false,"bu":false,"sec":"cars"},{"n":"Just Dance","s":"ג׳אם טראק · Lady Gaga ft. Colby O'Donis","i":"https://cdn.fortnite-api.com/tracks/cae52be0b08263c6.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"The 6 +1","s":"כלי נגינה","i":"https://fortnite-api.com/images/cosmetics/br/backpack_mowerseemtile_mic/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":false,"bu":false,"sec":"instruments"},{"n":"Say! Fanfare! (ファンファーレ!/白上フブキ [オリジナル曲])","s":"ג׳אם טראק · Shirakami Fubuki","i":"https://cdn.fortnite-api.com/tracks/85d2b30e659b1681.jpg","c":"#8b5cf6","p":500,"r":500,"ne":true,"bu":false,"sec":"tracks"},{"n":"Snowblades","s":"גלידר","i":"https://fortnite-api.com/images/cosmetics/br/glider_id_115_snowninja/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"gliders"},{"n":"Paradise City","s":"ג׳אם טראק · Guns N' Roses","i":"https://cdn.fortnite-api.com/tracks/5417a77cd02edd44.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"XO Tour Llif3","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_rookgeckorod/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Icy Oath","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_frigidpoppet/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"Holiday Mace","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_snowypeas/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Tenta","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/ff51c9f79b3a3b32/renderimage_0.png","c":"#b45bea","p":1200,"r":1200,"ne":false,"bu":true,"sec":"bundles"},{"n":"Gabriela","s":"ג׳אם טראק · KATSEYE","i":"https://cdn.fortnite-api.com/tracks/a7a1b8cbb07c9a29.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Pink Star Lil Uzi Vert +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_rookgeckorye/featured.png","c":"#4fe3e4","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Hotline Swing","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_mowerseemride/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"No One Noticed","s":"ג׳אם טראק · The Marías","i":"https://cdn.fortnite-api.com/tracks/dada5bed8c8f0645.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Flappy Flyer","s":"גלידר","i":"https://fortnite-api.com/images/cosmetics/br/glider_id_097_feathers/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"gliders"},{"n":"KONKON Beats (白上フブキ)","s":"ג׳אם טראק · Shirakami Fubuki","i":"https://cdn.fortnite-api.com/tracks/75523b3ea85fe68b.jpg","c":"#8b5cf6","p":500,"r":500,"ne":true,"bu":false,"sec":"tracks"},{"n":"Uzi On Tour","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_rookgecko/featured.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"Off-Road Tactical","s":"רכב","i":"https://fortnite-api.com/images/cosmetics/cars/wheel_legs/large.png","c":"#4fae3e","p":400,"r":400,"ne":false,"bu":false,"sec":"cars"},{"n":"i","s":"ג׳אם טראק · Kendrick Lamar","i":"https://cdn.fortnite-api.com/tracks/ba560eb4705de810.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Slim Shady +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_heavyroar/featured.png","c":"#4fe3e4","p":1900,"r":1900,"ne":false,"bu":false,"sec":"outfits"},{"n":"Crocs Classic Clog 'Varsity Red'","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_amblespudsear/featured.png","c":"#4fae3e","p":1000,"r":1000,"ne":false,"bu":false,"sec":"shoes"},{"n":"Party Rock Anthem","s":"ג׳אם טראק · LMFAO ft. Lauren Bennett & GoonRock","i":"https://cdn.fortnite-api.com/tracks/312d8fd7df9aa082.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"My Songs Know What You Did In The Dark (Light Em Up)","s":"ג׳אם טראק · Fall Out Boy","i":"https://cdn.fortnite-api.com/tracks/18550066baae87f2.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Smells Like Teen Spirit","s":"ג׳אם טראק · Nirvana","i":"https://cdn.fortnite-api.com/tracks/140c7a74f8a8ea0d.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Walk Em Down","s":"ג׳אם טראק · NLE Choppa ft. Roddy Ricch","i":"https://cdn.fortnite-api.com/tracks/babced788621c114.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Rap Monster","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_clayplug/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"REDRED","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_shoeshine/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Raven Express","s":"גלידר","i":"https://fortnite-api.com/images/cosmetics/br/glider_bravebuild/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":false,"bu":false,"sec":"gliders"},{"n":"Borrowed Power Cell","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_interorbit_shock/featured.png","c":"#2f9be0","p":300,"r":300,"ne":false,"bu":false,"sec":"backblings"},{"n":"Fishicles","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_id_335_tacticalbearmale1h/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Rockstar","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_chimecurltell/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Burning Bridges","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_mowerseemsoot/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Zany","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_bendy/icon.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Hotline Backbling","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_mowerseemride/featured.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"backblings"},{"n":"Stressed Out","s":"ג׳אם טראק · Twenty One Pilots","i":"https://cdn.fortnite-api.com/tracks/0a6942046c2ce0ed.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Steely Tendrils","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_violetink/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"Chopper +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_197_athena_commando_f_biker/featured.png","c":"#2f9be0","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"No Scrubs","s":"ג׳אם טראק · TLC","i":"https://cdn.fortnite-api.com/tracks/440ec0fb3b4c37b6.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Multipoint Edge","s":"גלידר","i":"https://fortnite-api.com/images/cosmetics/br/glider_id_269_stars/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"gliders"},{"n":"Burning Bright","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_255_constellationsun/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"Seven Nation Army","s":"ג׳אם טראק · The White Stripes","i":"https://cdn.fortnite-api.com/tracks/7cc8eab7dec7c4b2.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Monika","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_playfulaero/featured.png","c":"#8a5cf5","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Shady Boombox","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_heavyroar/featured.png","c":"#4fe3e4","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"Vans x Lil Uzi Vert LX Old Skool 36","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_lemonjump/featured.png","c":"#4fae3e","p":1000,"r":1000,"ne":false,"bu":false,"sec":"shoes"},{"n":"Polarity +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_863_athena_commando_f_elastic_d/featured.png","c":"#f08a2c","p":1800,"r":1800,"ne":false,"bu":false,"sec":"outfits"},{"n":"MILLION DOLLAR BABY","s":"ג׳אם טראק · Tommy Richman","i":"https://cdn.fortnite-api.com/tracks/7d2f9f7bc6453ca5.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Beskar Spear","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_chiliabide/featured.png","c":"#3d7bff","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Hidden Hail Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/48e627afdddce1a5/renderimage_0.png","c":"#4fae3e","p":2000,"r":3200,"ne":false,"bu":true,"sec":"bundles"},{"n":"O.X.R. Agent Stryker","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_mrmite/featured.png","c":"#b45bea","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Anakin Skywalker (Clone Wars)","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/c846ed5ae55bff56/renderimage_0.png","c":"#3d7bff","p":1500,"r":1500,"ne":false,"bu":true,"sec":"bundles"},{"n":"Target Locked","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_416_quantumshot/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"Wanderlust +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_858_athena_commando_m_elastic_d/featured.png","c":"#f08a2c","p":1800,"r":1800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Air Jordan 3 Retro 'Palomino'","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_breathtalemargot/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"shoes"},{"n":"Into Oblivion","s":"ג׳אם טראק · Lamb of God","i":"https://cdn.fortnite-api.com/tracks/63ddf0b3763d468f.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Pompeii","s":"ג׳אם טראק · Bastille","i":"https://cdn.fortnite-api.com/tracks/040026b4b1cf6da5.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"MONTERO (Call Me By Your Name)","s":"ג׳אם טראק · Lil Nas X","i":"https://cdn.fortnite-api.com/tracks/adea29b0b3499fef.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Recoil AV","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/152baef8b591befb/renderimage_0.png","c":"#4fae3e","p":1500,"r":1500,"ne":false,"bu":true,"sec":"cars"},{"n":"Galactic Carnival","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_412_alienday/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"Shirakami Fubuki +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_swansmog/featured.png","c":"#4fe3e4","p":1500,"r":1500,"ne":true,"bu":false,"sec":"outfits"},{"n":"Espresso","s":"ג׳אם טראק · Sabrina Carpenter","i":"https://cdn.fortnite-api.com/tracks/3e0d7465fdb7170b.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Ice Stalker","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_667_athena_commando_m_arcticcamo_dark/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"World Is Mine","s":"ג׳אם טראק · ryo (supercell) ft. Hatsune Miku","i":"https://cdn.fortnite-api.com/tracks/5813dea3e706e349.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"New Woman","s":"ג׳אם טראק · LISA ft. ROSALÍA","i":"https://cdn.fortnite-api.com/tracks/fcd77d457a64ebfa.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"The Mighty Volt +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_859_athena_commando_m_elastic_e/featured.png","c":"#f08a2c","p":1800,"r":1800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Scott's Bass +1","s":"כלי נגינה","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_cedarhaze_bass/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"instruments"},{"n":"Beskar Mythosaur","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_chiliabide/featured.png","c":"#3d7bff","p":300,"r":300,"ne":false,"bu":false,"sec":"backblings"},{"n":"Icepick Snow Pack","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_frigidpoppet/featured.png","c":"#2f9be0","p":200,"r":200,"ne":false,"bu":false,"sec":"backblings"},{"n":"Carry on Wayward Son","s":"ג׳אם טראק · Kansas","i":"https://cdn.fortnite-api.com/tracks/7636eb5b1a4a26f5.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Swift +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_680_athena_commando_m_streetrat/featured.png","c":"#2f9be0","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Trappy","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_630_famine/featured.png","c":"#2f9be0","p":200,"r":200,"ne":false,"bu":false,"sec":"backblings"},{"n":"Heart Grid","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_434_neonanimalfemale/featured.png","c":"#b45bea","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"Ventura Cape","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_070_decofemale/featured.png","c":"#b45bea","p":300,"r":300,"ne":false,"bu":false,"sec":"backblings"},{"n":"Regulate","s":"ג׳אם טראק · Warren G ft. Nate Dogg","i":"https://cdn.fortnite-api.com/tracks/e8a930d473f2e2d5.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Bobomi","s":"לוויין","i":"https://fortnite-api.com/images/cosmetics/br/companion_tapitime/featured.png","c":"#4fae3e","p":1200,"r":1200,"ne":false,"bu":false,"sec":"sidekicks"},{"n":"Miku's Beam Wheels","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/9c89d2c3642f36ad/renderimage_0.png","c":"#4fe3e4","p":700,"r":700,"ne":false,"bu":true,"sec":"cars"},{"n":"Mom's Spaghetti","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_heavyroarcarton/featured.png","c":"#4fe3e4","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"Whisper My Name","s":"ג׳אם טראק · Drake","i":"https://cdn.fortnite-api.com/tracks/8f9e3fefc8b67c84.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Inverted Blade","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_id_135_snowninja/featured.png","c":"#4fae3e","p":500,"r":500,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Nike Cortez Leather OG","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_breathtalepetunia/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"shoes"},{"n":"Modified Beskar Hallikset +1","s":"כלי נגינה","i":"https://fortnite-api.com/images/cosmetics/br/backpack_chiliabide_guitar/featured.png","c":"#3d7bff","p":800,"r":800,"ne":false,"bu":false,"sec":"instruments"},{"n":"TIE Fighter Tow","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_chiliabide/icon.png","c":"#3d7bff","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Hailstorm","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_672_athena_commando_f_arcticcamo_gray/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Porsche 911 GT3 RS","s":"רכב","i":"https://fortnite-api.com/images/cosmetics/cars/wheel_rl160/large.png","c":"#4fae3e","p":400,"r":400,"ne":false,"bu":false,"sec":"cars"},{"n":"Believer","s":"ג׳אם טראק · Imagine Dragons","i":"https://cdn.fortnite-api.com/tracks/d03dcee0701748bc.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Miku's Anchor Floatie","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_peonypizza/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Midnight Sun","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_newmoon/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Killing In The Name","s":"ג׳אם טראק · Rage Against The Machine","i":"https://cdn.fortnite-api.com/tracks/3ae9af1ce8c4f5cf.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Usada Pekora +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_dryerpawn/featured.png","c":"#4fe3e4","p":1500,"r":1500,"ne":true,"bu":false,"sec":"outfits"},{"n":"Serenade +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_miragehike/featured.png","c":"#2f9be0","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Rap Boy","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_bravebuildsuper/featured.png","c":"#4fe3e4","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Pekora Cuties","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_dryerpawn/featured.png","c":"#4fae3e","p":1000,"r":1000,"ne":true,"bu":false,"sec":"shoes"},{"n":"A Thousand Miles","s":"ג׳אם טראק · Vanessa Carlton","i":"https://cdn.fortnite-api.com/tracks/fbf1d5dfae364862.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Porsche 911 GT3 RS + Star Wars","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/d46f7bb96b1d4b00/renderimage_0.png","c":"#4fae3e","p":2800,"r":2800,"ne":false,"bu":true,"sec":"cars"},{"n":"O.X.R. Agent Shay","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_taskforce/featured.png","c":"#b45bea","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Snowbrand","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_200_snowninjafemale/featured.png","c":"#b45bea","p":300,"r":300,"ne":false,"bu":false,"sec":"backblings"},{"n":"Mortis Dagger","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_maltburger/featured.png","c":"#3d7bff","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Lux Æterna","s":"ג׳אם טראק · Metallica","i":"https://cdn.fortnite-api.com/tracks/37efcd8ff0a4a3e2.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Usada Pekora & Shirakami Fubuki Jam Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/62f8cf5f55c238e6/renderimage_0.png","c":"#8b5cf6","p":1400,"r":2000,"ne":false,"bu":true,"sec":"tracks"},{"n":"Louis Plushie","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_chimecurlcorn/featured.png","c":"#4fe3e4","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"Fluttering Notes","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_miragehike/featured.png","c":"#2f9be0","p":200,"r":200,"ne":false,"bu":false,"sec":"backblings"},{"n":"LISA","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/8db7eb0a649d1fd3/renderimage_0.png","c":"#4fe3e4","p":1500,"r":1500,"ne":false,"bu":true,"sec":"bundles"},{"n":"APT.","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_studs/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Fubuki's Mic +1","s":"כלי נגינה","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_swansmog_mic/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":true,"bu":false,"sec":"instruments"},{"n":"Owl Chain","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_mowerseemsoot/featured.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"The Final Countdown","s":"ג׳אם טראק · Europe","i":"https://cdn.fortnite-api.com/tracks/c13194793c0c8e2f.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Folly +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_amour/featured.png","c":"#2f9be0","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Stargazer","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_219_nightsky/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"Princess","s":"ג׳אם טראק · Drake","i":"https://cdn.fortnite-api.com/tracks/eeb30ba3cfb8c124.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Admin Override","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_hackerpass/featured.png","c":"#4fae3e","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"Scott Pilgrim +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_cedarhaze/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Mothman Jr.","s":"לוויין","i":"https://fortnite-api.com/images/cosmetics/br/companion_dustywing/featured.png","c":"#4fae3e","p":1200,"r":1200,"ne":false,"bu":false,"sec":"sidekicks"},{"n":"Lil Uzi Vert +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_rookgeckorod/featured.png","c":"#4fe3e4","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Uzi's Tour Guitar +1","s":"כלי נגינה","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_rookgeckorye_guitar/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":false,"bu":false,"sec":"instruments"},{"n":"Fade to Black","s":"ג׳אם טראק · Metallica","i":"https://cdn.fortnite-api.com/tracks/0320823aebb2bc34.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"NITE Unit Sniper","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_spartansmirk/featured.png","c":"#b45bea","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Snow Clan Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/be7f1d217f612ca4/renderimage_0.png","c":"#b45bea","p":2300,"r":4300,"ne":false,"bu":true,"sec":"bundles"},{"n":"Swirly Streak","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_225_nebula/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"The Power of Love +1","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_cedarhaze/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"LISA's Classic Mic +1","s":"כלי נגינה","i":"https://fortnite-api.com/images/cosmetics/br/backpack_chimecurlcorn_mic/featured.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"instruments"},{"n":"The Monorail Song","s":"ג׳אם טראק · The Simpsons","i":"https://cdn.fortnite-api.com/tracks/297df27761270c8a.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Pixellator","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_379_pliant/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"The Diary Of Jane","s":"ג׳אם טראק · Breaking Benjamin","i":"https://cdn.fortnite-api.com/tracks/b6f5949f4d4e9d8c.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Chill Count","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_673_athena_commando_f_arcticcamo_slate/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Hypersonic +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_856_athena_commando_m_elastic_b/featured.png","c":"#f08a2c","p":1800,"r":1800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Improvised Battle Staff","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_masalarail/featured.png","c":"#3d7bff","p":500,"r":500,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Rotta the Huttlet","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_masalarail/featured.png","c":"#3d7bff","p":600,"r":600,"ne":false,"bu":false,"sec":"backblings"},{"n":"Lt. Look","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/387b98f2f63cea12/renderimage_0.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":true,"sec":"bundles"},{"n":"CONNECT:COMMUNE","s":"ג׳אם טראק · FLAVOR FOLEY ft. Hatsune Miku","i":"https://cdn.fortnite-api.com/tracks/b0a043a9cc2b61f9.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Infinity +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_507_athena_commando_m_starwalker/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Cap’n Hatsune Miku Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/9332a8683e61968b/renderimage_0.png","c":"#4fe3e4","p":2200,"r":4100,"ne":false,"bu":true,"sec":"tracks"},{"n":"All The Stars","s":"ג׳אם טראק · Kendrick Lamar ft. SZA","i":"https://cdn.fortnite-api.com/tracks/9355953c94d6dc99.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Shady Double Saw","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_heavyroar/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Scarlet Serpent +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_785_athena_commando_f_python/featured.png","c":"#2f9be0","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Happier Than Ever - Edit","s":"ג׳אם טראק · Billie Eilish","i":"https://cdn.fortnite-api.com/tracks/f60e3c74435dcb40.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"NOKIA","s":"ג׳אם טראק · Drake","i":"https://cdn.fortnite-api.com/tracks/cf6366cbbaf9dd77.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Ford Mustang GTD (2-Tone)","s":"רכב","i":"https://fortnite-api.com/images/cosmetics/cars/wheel_rl119b/large.png","c":"#4fae3e","p":400,"r":400,"ne":false,"bu":false,"sec":"cars"},{"n":"SHADOW Enforcer","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_706_athena_commando_m_henchmanbad_34lvu/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Large Hammer +1","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_heatervilla/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Miku's Treasure","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_peonypizza/featured.png","c":"#4fe3e4","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"Ford Mustang GTD","s":"רכב","i":"https://fortnite-api.com/images/cosmetics/cars/wheel_rl119/large.png","c":"#4fae3e","p":400,"r":400,"ne":false,"bu":false,"sec":"cars"},{"n":"Drake +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_mowerseemride/featured.png","c":"#4fe3e4","p":1800,"r":1800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Hunter +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_855_athena_commando_m_elastic/featured.png","c":"#f08a2c","p":1800,"r":1800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Welcome To The Jungle","s":"ג׳אם טראק · Guns N' Roses","i":"https://cdn.fortnite-api.com/tracks/6cd87c0dbc01e6ba.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Still Into You","s":"ג׳אם טראק · Paramore","i":"https://cdn.fortnite-api.com/tracks/a5f6d54147dc792b.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Bunnywolf +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_639_athena_commando_f_neonanimal/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"NaNa Slippies","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_dinkysplit/featured.png","c":"#4fae3e","p":600,"r":600,"ne":false,"bu":false,"sec":"shoes"},{"n":"Nike Dunk Hi 'Black Panda'","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_elbowgroutyin/featured.png","c":"#4fae3e","p":1000,"r":1000,"ne":false,"bu":false,"sec":"shoes"},{"n":"Moongazer","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_memory/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Da' Dip","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_decline/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Sayori","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_mileahoy/featured.png","c":"#8a5cf5","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Folly's Heartcase","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_amour/featured.png","c":"#2f9be0","p":200,"r":200,"ne":false,"bu":false,"sec":"backblings"},{"n":"Everybody (Backstreet's Back)","s":"ג׳אם טראק · Backstreet Boys","i":"https://cdn.fortnite-api.com/tracks/d4ebaa8cd8687d0a.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"X Gon' Give It To Ya","s":"ג׳אם טראק · DMX","i":"https://cdn.fortnite-api.com/tracks/3509e861ec569adc.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Raven's Stare","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_bravebuild/featured.png","c":"#4fe3e4","p":300,"r":300,"ne":false,"bu":false,"sec":"backblings"},{"n":"Pumped Up Kicks","s":"ג׳אם טראק · Foster The People","i":"https://cdn.fortnite-api.com/tracks/e64ccf953c0716c3.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Backlash +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_861_athena_commando_f_elastic_b/featured.png","c":"#f08a2c","p":1800,"r":1800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Steelsight +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_111_athena_commando_f_robo/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Darth Maul Wheels","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/322010fc8397ec27/renderimage_0.png","c":"#3d7bff","p":400,"r":400,"ne":false,"bu":true,"sec":"cars"},{"n":"Ella Baila Sola","s":"ג׳אם טראק · Eslabon Armado, Peso Pluma","i":"https://cdn.fortnite-api.com/tracks/c427d60e31a4f1a4.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Snow Sniper","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_670_athena_commando_f_arcticcamo/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Venturion +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_129_athena_commando_m_deco/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Polar Patroller +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_640_athena_commando_m_tacticalbear/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Alpine Lexa & Chilly Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/b211d84547321878/renderimage_0.png","c":"#b45bea","p":2200,"r":4500,"ne":false,"bu":true,"sec":"bundles"},{"n":"Alpine Lexa","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/3d0414f9e44e544e/renderimage_0.png","c":"#b45bea","p":1200,"r":1200,"ne":false,"bu":true,"sec":"bundles"},{"n":"Dreamy","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_137_sleepytime/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"Super Charged","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_elasticchampion/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"Model Delta-7B Aethersprite","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_maltburger/featured.png","c":"#3d7bff","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"SINODA","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_mowerseemsoot/featured.png","c":"#4fe3e4","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"EARFQUAKE","s":"ג׳אם טראק · Tyler, The Creator","i":"https://cdn.fortnite-api.com/tracks/05417f360116136c.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"24K Magic","s":"ג׳אם טראק · Bruno Mars","i":"https://cdn.fortnite-api.com/tracks/e84a64be9c6fe04d.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"The Mandalorian (Pen & Ink)","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/0c54c3ad6bb395d5/renderimage_0.png","c":"#3d7bff","p":1500,"r":1500,"ne":false,"bu":true,"sec":"bundles"},{"n":"Emergency Carrot","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_snowypeas/featured.png","c":"#2f9be0","p":200,"r":200,"ne":false,"bu":false,"sec":"backblings"},{"n":"ELFCALIBUR","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_prankcarbon/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Snowy Stealth Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/446ba0ae0ed867e7/renderimage_0.png","c":"#4fae3e","p":2000,"r":3200,"ne":false,"bu":true,"sec":"bundles"},{"n":"LLion +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_638_athena_commando_m_neonanimal/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Love's Level Up","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_cedarhaze/icon.png","c":"#4fae3e","p":300,"r":300,"ne":false,"bu":false,"sec":"emotes"},{"n":"The Boy +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_mowerseemsoot/featured.png","c":"#4fe3e4","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Edge Case","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_667_starsmale/featured.png","c":"#b45bea","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"Diamond Grid","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_433_neonanimal/featured.png","c":"#b45bea","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"Broccoli","s":"ג׳אם טראק · DRAM ft. Lil Yachty","i":"https://cdn.fortnite-api.com/tracks/5186b81441521673.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Come & Go","s":"ג׳אם טראק · Juice WRLD w/ Marshmello","i":"https://cdn.fortnite-api.com/tracks/fdeedd9dcef81110.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"American Idiot","s":"ג׳אם טראק · Green Day","i":"https://cdn.fortnite-api.com/tracks/574cd95dc38c9dc2.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"From the Start","s":"ג׳אם טראק · Laufey","i":"https://cdn.fortnite-api.com/tracks/d0b1f705cc774175.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Bling-Bang-Bang-Born","s":"ג׳אם טראק · Creepy Nuts","i":"https://cdn.fortnite-api.com/tracks/3ff91b250ed6f375.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Death Star Wheels","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/43e582ca86657274/renderimage_0.png","c":"#3d7bff","p":400,"r":400,"ne":false,"bu":true,"sec":"cars"},{"n":"I Want It That Way","s":"ג׳אם טראק · Backstreet Boys","i":"https://cdn.fortnite-api.com/tracks/b73db0b766e19c98.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Sky","s":"ג׳אם טראק · Playboi Carti","i":"https://cdn.fortnite-api.com/tracks/934545a543b738aa.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Sukonbu Plushie","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_swansmog/featured.png","c":"#4fe3e4","p":400,"r":400,"ne":true,"bu":false,"sec":"backblings"},{"n":"Crank That (Soulja Boy)","s":"ג׳אם טראק · Soulja Boy Tell 'Em","i":"https://cdn.fortnite-api.com/tracks/a8e60d4a29e98a9e.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Mercedes-Benz 190 E Evo II FN","s":"רכב","i":"https://fortnite-api.com/images/cosmetics/cars/wheel_trackspice01/large.png","c":"#c8c8c8","p":400,"r":400,"ne":false,"bu":false,"sec":"cars"},{"n":"Lil' Golf Cart","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_caninecronutdig/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Dirty Little Secret","s":"ג׳אם טראק · The All-American Rejects","i":"https://cdn.fortnite-api.com/tracks/22078f6b27e59bbf.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Ice Intercept","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_671_athena_commando_f_arcticcamo_dark/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Mr. Brightside","s":"ג׳אם טראק · The Killers","i":"https://cdn.fortnite-api.com/tracks/6791ff641768cceb.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Nightmare","s":"ג׳אם טראק · Avenged Sevenfold","i":"https://cdn.fortnite-api.com/tracks/a6ec613ec235c596.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Iso +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_732_athena_commando_f_stars/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Mercedes-Benz 190 E Evo II FN Redux","s":"רכב","i":"https://fortnite-api.com/images/cosmetics/cars/wheel_trackspice02/large.png","c":"#c8c8c8","p":400,"r":400,"ne":false,"bu":false,"sec":"cars"},{"n":"Barbie Girl","s":"ג׳אם טראק · Aqua","i":"https://cdn.fortnite-api.com/tracks/202a7938c71285e6.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Pekora's Mic +1","s":"כלי נגינה","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_dryerpawn_mic/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":true,"bu":false,"sec":"instruments"},{"n":"Natsuki","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_solvebade/featured.png","c":"#8a5cf5","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Agent Blanc","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_arcticbreeze/featured.png","c":"#b45bea","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Ramona Flowers +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_heatervilla/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Closer","s":"ג׳אם טראק · The Chainsmokers ft. Halsey","i":"https://cdn.fortnite-api.com/tracks/37880d8289f6156c.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Decade","s":"ג׳אם טראק · Dixie Flatline ft. Hatsune Miku","i":"https://cdn.fortnite-api.com/tracks/10e32c187517e51c.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Get Low","s":"ג׳אם טראק · Lil Jon & The East Side Boyz ft. Ying Yang Twins","i":"https://cdn.fortnite-api.com/tracks/f90c4a59e59660f3.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Paz the Wicked","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_peonybellow/featured.png","c":"#b45bea","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Real Slim Shady","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_heavyroardance/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Yuri","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_beepprime/featured.png","c":"#8a5cf5","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Party Like A Rock Star","s":"ג׳אם טראק · Shop Boyz","i":"https://cdn.fortnite-api.com/tracks/13489a9230e00df4.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Axe 'Bout Me","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_bravebuild/featured.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Picco-Axe","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_rookgeckorod/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Ramona's Drumsticks +1","s":"כלי נגינה","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_heatervilla_drumstick/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"instruments"},{"n":"The Unforgiven","s":"ג׳אם טראק · Metallica","i":"https://cdn.fortnite-api.com/tracks/7da332ea75e0053a.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Hey Now!","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_bythefire/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Toon-o'-Clouds","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_solevapor/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"shoes"},{"n":"The Way I Are","s":"ג׳אם טראק · Timbaland ft. Keri Hilson & D.O.E.","i":"https://cdn.fortnite-api.com/tracks/5722b472c905edc5.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Ventura +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_133_athena_commando_f_deco/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Tactical Tek","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_mezzoace/featured.png","c":"#b45bea","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"So Far So Fake","s":"ג׳אם טראק · Pierce The Veil","i":"https://cdn.fortnite-api.com/tracks/a5bbe5c57b8b8b73.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Blastoff +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_857_athena_commando_m_elastic_c/featured.png","c":"#f08a2c","p":1800,"r":1800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Air Jordan 1 Low OG 'Game Royal'","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_lungestreammezzo/featured.png","c":"#4fae3e","p":1000,"r":1000,"ne":false,"bu":false,"sec":"shoes"},{"n":"Kryptonite","s":"ג׳אם טראק · 3 Doors Down","i":"https://cdn.fortnite-api.com/tracks/8ed8c16a59eae7a2.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Chilly","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/3cd71732648bed18/renderimage_0.png","c":"#b45bea","p":1200,"r":1200,"ne":false,"bu":true,"sec":"bundles"},{"n":"Lil' Shady Mobile","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_clayplug_graffiti/icon.png","c":"#4fe3e4","p":800,"r":800,"ne":false,"bu":false,"sec":"emotes"},{"n":"He Gets Me So High","s":"ג׳אם טראק · beabadoobee","i":"https://cdn.fortnite-api.com/tracks/80426f8c53d189ad.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Triumph","s":"גלידר","i":"https://fortnite-api.com/images/cosmetics/br/glider_id_038_deco/featured.png","c":"#4fae3e","p":500,"r":500,"ne":false,"bu":false,"sec":"gliders"},{"n":"Give Me Everything","s":"ג׳אם טראק · Pitbull ft. Ne-Yo, Afrojack & Nayer","i":"https://cdn.fortnite-api.com/tracks/b7b816cd06f8864a.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Cap'n Hatsune Miku +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_peonypizza/featured.png","c":"#4fe3e4","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Cradles","s":"ג׳אם טראק · Sub Urban","i":"https://cdn.fortnite-api.com/tracks/e8757c6d1872b6d2.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"In The End","s":"ג׳אם טראק · Linkin Park","i":"https://cdn.fortnite-api.com/tracks/1275ee566e69ded2.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Unsainted","s":"ג׳אם טראק · Slipknot","i":"https://cdn.fortnite-api.com/tracks/704eb43e26ce733f.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Elf on the Shelf","s":"לוויין","i":"https://fortnite-api.com/images/cosmetics/br/companion_prankcarbon/featured.png","c":"#4fae3e","p":1200,"r":1200,"ne":false,"bu":false,"sec":"sidekicks"},{"n":"The Search","s":"ג׳אם טראק · NF","i":"https://cdn.fortnite-api.com/tracks/76dc7062d16d5896.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Frozen Oath Picks","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_frigidpoppet/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"mirai","s":"ג׳אם טראק · Kizuna AI","i":"https://cdn.fortnite-api.com/tracks/0b68c47c88f02a8d.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"The Spins","s":"ג׳אם טראק · Mac Miller, Empire of the Sun","i":"https://cdn.fortnite-api.com/tracks/f28ca3415c1bf2ba.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Rocket Man","s":"ג׳אם טראק · Elton John","i":"https://cdn.fortnite-api.com/tracks/7848337dad20d097.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Carrot Cutters","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_dryerpawn/featured.png","c":"#4fe3e4","p":800,"r":800,"ne":true,"bu":false,"sec":"pickaxes"},{"n":"adidas Samba OG 'Black'","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_packetcrescentamber/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"shoes"},{"n":"Ice Fisher","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_436_tacticalbear/featured.png","c":"#b45bea","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"Slim Shady Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/cb63bca6edbaf51f/renderimage_0.png","c":"#4fe3e4","p":2500,"r":4200,"ne":false,"bu":true,"sec":"bundles"},{"n":"Black Hole Sun","s":"ג׳אם טראק · Soundgarden","i":"https://cdn.fortnite-api.com/tracks/4f60cc46b4b7ef2f.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Dream On","s":"ג׳אם טראק · Aerosmith","i":"https://cdn.fortnite-api.com/tracks/57b15f2e0707c240.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Nike Air Force 1 '07 'White Skeleton'","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_kinquackherring/featured.png","c":"#4fae3e","p":1200,"r":1200,"ne":false,"bu":false,"sec":"shoes"},{"n":"Armed And Dangerous","s":"ג׳אם טראק · Juice WRLD","i":"https://cdn.fortnite-api.com/tracks/652d5e69481b9f0e.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Steelcast","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_044_robo/featured.png","c":"#b45bea","p":200,"r":200,"ne":false,"bu":false,"sec":"backblings"},{"n":"Never Meant","s":"ג׳אם טראק · American Football","i":"https://cdn.fortnite-api.com/tracks/0b90a13fbea7525a.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Teacup Chi-Pup","s":"לוויין","i":"https://fortnite-api.com/images/cosmetics/br/companion_teapup/featured.png","c":"#4fae3e","p":1200,"r":1200,"ne":false,"bu":false,"sec":"sidekicks"},{"n":"SexyBack","s":"ג׳אם טראק · Justin Timberlake ft. Timbaland","i":"https://cdn.fortnite-api.com/tracks/d20236d3779167fb.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"BDX Droid","s":"לוויין","i":"https://fortnite-api.com/images/cosmetics/br/companion_abruptsudden/featured.png","c":"#3d7bff","p":1500,"r":1500,"ne":false,"bu":false,"sec":"sidekicks"},{"n":"Scott Pilgrim Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/185816935dcd6e0b/renderimage_0.png","c":"#b45bea","p":3200,"r":7000,"ne":false,"bu":true,"sec":"tracks"},{"n":"Kon Kon Kitsune!","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_swansmog/featured.png","c":"#4fe3e4","p":500,"r":500,"ne":true,"bu":false,"sec":"wraps"},{"n":"Yellow Glow","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_199_agentace/featured.png","c":"#4fae3e","p":300,"r":300,"ne":false,"bu":false,"sec":"wraps"},{"n":"Black Sheep","s":"ג׳אם טראק · Metric","i":"https://cdn.fortnite-api.com/tracks/524a9b697ce78897.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Take On Me","s":"ג׳אם טראק · a-ha","i":"https://cdn.fortnite-api.com/tracks/efd4f456f4ccf8c1.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Be Sweet","s":"ג׳אם טראק · Japanese Breakfast","i":"https://cdn.fortnite-api.com/tracks/bd27e506937ee43c.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Miku Miku ni Shite Ageru♪","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_peonypizza/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Beebo","s":"לוויין","i":"https://fortnite-api.com/images/cosmetics/br/companion_honeysting/featured.png","c":"#4fae3e","p":1200,"r":1200,"ne":false,"bu":false,"sec":"sidekicks"},{"n":"Takumi Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/acbf5f967ff0b1ea/renderimage_0.png","c":"#4fae3e","p":1500,"r":1500,"ne":false,"bu":true,"sec":"cars"},{"n":"I Write Sins Not Tragedies","s":"ג׳אם טראק · Panic! At The Disco","i":"https://cdn.fortnite-api.com/tracks/a94837d0a0d422c0.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Exploding Axis","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_668_starsfemale/featured.png","c":"#b45bea","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"Air Jordan 1 Retro High '85 OG 'Black/Varsity Red'","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_quoteslipguru/featured.png","c":"#4fae3e","p":1000,"r":1000,"ne":false,"bu":false,"sec":"shoes"},{"n":"Through the Fire and Flames","s":"ג׳אם טראק · DragonForce","i":"https://cdn.fortnite-api.com/tracks/6fb1bf99553edddf.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Ahsoka Tano (Clone Wars)","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/2d032db7aa8e0160/renderimage_0.png","c":"#3d7bff","p":1500,"r":1500,"ne":false,"bu":true,"sec":"bundles"},{"n":"Venturion Cape","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/bid_069_decomale/featured.png","c":"#b45bea","p":300,"r":300,"ne":false,"bu":false,"sec":"backblings"},{"n":"Just Pretend","s":"ג׳אם טראק · Bad Omens","i":"https://cdn.fortnite-api.com/tracks/78348bd22c5ff36d.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Big Feeling","s":"ג׳אם טראק · BKtherula","i":"https://cdn.fortnite-api.com/tracks/af934cc867c3b53a.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"DÁKITI","s":"ג׳אם טראק · Bad Bunny and Jhayco","i":"https://cdn.fortnite-api.com/tracks/9ec79ae4a9f1439b.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Drizzy +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_mowerseemtile/featured.png","c":"#4fe3e4","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Chillout","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_669_athena_commando_m_arcticcamo_slate/featured.png","c":"#4fae3e","p":800,"r":800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Mercenary Kor","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_moralkoreline/featured.png","c":"#b45bea","p":1200,"r":1200,"ne":false,"bu":false,"sec":"outfits"},{"n":"Black Beatles","s":"ג׳אם טראק · Rae Sremmurd ft. Gucci Mane","i":"https://cdn.fortnite-api.com/tracks/1f97277b25c402e9.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Lil Uzi Star","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_rookgeckorye/featured.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"backblings"},{"n":"Sequencer","s":"ריפוד","i":"https://fortnite-api.com/images/cosmetics/br/wrap_296_beats/featured.png","c":"#2f9be0","p":500,"r":500,"ne":false,"bu":false,"sec":"wraps"},{"n":"Marshall Never More +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/character_bravebuild/featured.png","c":"#4fe3e4","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Scott's 1-UP!","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_cedarhazewreck/featured.png","c":"#2f9be0","p":300,"r":300,"ne":false,"bu":false,"sec":"backblings"},{"n":"PEKORANDOMBRAIN! (ぺこらんだむぶれいん！[ホロライブ/兎田ぺこら])","s":"ג׳אם טראק · Usada Pekora","i":"https://cdn.fortnite-api.com/tracks/631cec81e893c230.jpg","c":"#8b5cf6","p":500,"r":500,"ne":true,"bu":false,"sec":"tracks"},{"n":"Peko Rap","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_dryerpawn/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":true,"bu":false,"sec":"emotes"},{"n":"Ring Ring Ring","s":"ג׳אם טראק · Tyler, The Creator","i":"https://cdn.fortnite-api.com/tracks/bd89ead4a46d3917.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Kiss Me More","s":"ג׳אם טראק · Doja Cat ft. SZA","i":"https://cdn.fortnite-api.com/tracks/d62c58352770f48f.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Hollaback Girl","s":"ג׳אם טראק · Gwen Stefani","i":"https://cdn.fortnite-api.com/tracks/88349d77bf143912.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"Ford Mustang GTD","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/5fe2050b594ed6ea/renderimage_0.png","c":"#4fae3e","p":2800,"r":2800,"ne":false,"bu":true,"sec":"cars"},{"n":"Uzi's Wings","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_rookgeckorod/featured.png","c":"#4fe3e4","p":400,"r":400,"ne":false,"bu":false,"sec":"backblings"},{"n":"Doki Doki Literature Club! Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/3e245df3335eca59/renderimage_0.png","c":"#8a5cf5","p":1800,"r":3600,"ne":false,"bu":true,"sec":"bundles"},{"n":"Snowfoot +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_299_athena_commando_m_snowninja/featured.png","c":"#b45bea","p":1500,"r":1500,"ne":false,"bu":false,"sec":"outfits"},{"n":"Miso","s":"לוויין","i":"https://fortnite-api.com/images/cosmetics/br/companion_sesamewarp/featured.png","c":"#4fae3e","p":1200,"r":1200,"ne":false,"bu":false,"sec":"sidekicks"},{"n":"Airfoil","s":"קוטף","i":"https://fortnite-api.com/images/cosmetics/br/pickaxe_id_053_deco/featured.png","c":"#2f9be0","p":800,"r":800,"ne":false,"bu":false,"sec":"pickaxes"},{"n":"Joltara +1","s":"סקין","i":"https://fortnite-api.com/images/cosmetics/br/cid_864_athena_commando_f_elastic_e/featured.png","c":"#f08a2c","p":1800,"r":1800,"ne":false,"bu":false,"sec":"outfits"},{"n":"Save Your Tears","s":"ג׳אם טראק · The Weeknd","i":"https://cdn.fortnite-api.com/tracks/b60cb33fbc0f919b.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"IDOL","s":"ג׳אם טראק · YOASOBI","i":"https://cdn.fortnite-api.com/tracks/66b3b06be84ca83b.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"FUTW","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_chimecurlcorn/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Houdini","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_incantation/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Nousagi Bunny","s":"גב","i":"https://fortnite-api.com/images/cosmetics/br/backpack_dryerpawn/featured.png","c":"#4fe3e4","p":500,"r":500,"ne":true,"bu":false,"sec":"backblings"},{"n":"Polar Patrollers","s":"נעליים","i":"https://fortnite-api.com/images/cosmetics/br/shoes_blizzardhide/featured.png","c":"#4fae3e","p":600,"r":600,"ne":false,"bu":false,"sec":"shoes"},{"n":"The Clone Wars Bundle","s":"באנדל","i":"https://fortnite-api.com/images/cosmetics/br/newdisplayassets/87884b33c8cc93a2/renderimage_0.png","c":"#3d7bff","p":2700,"r":4300,"ne":false,"bu":true,"sec":"bundles"},{"n":"close to you","s":"אמוט","i":"https://fortnite-api.com/images/cosmetics/br/eid_shades/icon.png","c":"#4fe3e4","p":500,"r":500,"ne":false,"bu":false,"sec":"emotes"},{"n":"Sugar, We're Goin Down","s":"ג׳אם טראק · Fall Out Boy","i":"https://cdn.fortnite-api.com/tracks/f30929d190a848ab.jpg","c":"#8b5cf6","p":500,"r":500,"ne":false,"bu":false,"sec":"tracks"},{"n":"The Best Cat","s":"לוויין","i":"https://fortnite-api.com/images/cosmetics/br/companion_flourcut/featured.png","c":"#4fae3e","p":1200,"r":1200,"ne":false,"bu":false,"sec":"sidekicks"},{"n":"Lil' Dill","s":"לוויין","i":"https://fortnite-api.com/images/cosmetics/br/companion_wartybark/featured.png","c":"#4fae3e","p":1200,"r":1200,"ne":false,"bu":false,"sec":"sidekicks"},{"n":"Cuddle Team Jr. ","s":"לוויין","i":"https://fortnite-api.com/images/cosmetics/br/companion_rosebruin/featured.png","c":"#4fae3e","p":1500,"r":1500,"ne":false,"bu":false,"sec":"sidekicks"}]};</script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="row1">
+      <div class="brand">
+        <div class="logo">🛒</div>
+        <div>
+          <h1>Fortnite Item Shop</h1>
+          <div class="sub">כל מה שיש בחנות עכשיו · <b id="shopDate">—</b></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="totalCount">—</b><span>פריטים</span></div>
+        <div class="stat"><b id="dealCount">—</b><span>במבצע</span></div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div id="status" class="status loading"><span class="dot"></span><span id="statusText">טוען את השופ…</span></div>
+      <div id="nextCheck" class="next"></div>
+      <div class="spacer"></div>
+      <input id="search" class="search" type="search" placeholder="חיפוש פריט…" autocomplete="off">
+      <button id="refresh" class="btn" title="בדוק עכשיו">⟳ רענון</button>
+      <div class="zoom" title="זום">
+        <button data-zoom="60">60</button>
+        <button data-zoom="70">70</button>
+        <button data-zoom="80">80</button>
+        <button data-zoom="90">90</button>
+        <button data-zoom="100">100</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav id="chips" class="chips" aria-label="קטגוריות"></nav>
+  <main id="app">
+    <div class="empty" id="loadingMsg">טוען את פריטי השופ…</div>
+  </main>
+  <footer>
+    <span>מתעדכן אוטומטית כל 3 שעות</span>
+    <span>עודכן לאחרונה: <b id="lastBuild">—</b></span>
+  </footer>
+</div>
+
+<div id="toast">השופ התעדכן! 🎉</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API = 'https://fortnite-api.com/v2/shop?language=en';
+  var POLL_MS = 3 * 60 * 60 * 1000;  // בדיקה כל 3 שעות
+  var RETRY_MS = 30 * 60 * 1000;     // ניסיון חוזר אחרי שגיאה (חצי שעה)
+  var CACHE_KEY = 'fnshop:model:v1';
+  var ZOOM_KEY = 'fnshop:zoom';
+
+  var SECTIONS = [
+    ['bundles', 'באנדלים', 'Bundles', '#f26bd8'],
+    ['outfits', 'סקינים', 'Outfits', '#b45bea'],
+    ['backblings', 'גב', 'Back Blings', '#4fe3e4'],
+    ['pickaxes', 'קוטפים', 'Pickaxes', '#2f9be0'],
+    ['emotes', 'אמוטים ואימוג׳י', 'Emotes & Emoji', '#f08a2c'],
+    ['wraps', 'ריפודים', 'Wraps', '#3ddc97'],
+    ['gliders', 'גלידרים', 'Gliders', '#7fdcff'],
+    ['shoes', 'נעליים', 'Shoes', '#f5d13b'],
+    ['sidekicks', 'לוויינים', 'Sidekicks', '#ff6a8e'],
+    ['cars', 'רכבים', 'Cars', '#8a5cf5'],
+    ['other', 'שונות', 'Other', '#8b97a3'],
+    ['instruments', 'כלי נגינה', 'Instruments', '#39e0c4'],
+    ['tracks', 'ג׳אם טראקס', 'Jam Tracks', '#8b5cf6']
+  ];
+
+  var RARITY = {
+    common: '#8b97a3', uncommon: '#4fae3e', rare: '#2f9be0', epic: '#b45bea',
+    legendary: '#f08a2c', mythic: '#f5d13b', exotic: '#ff6a8e', icon: '#4fe3e4',
+    starwars: '#3d7bff', marvel: '#e23b3b', dc: '#7b8a9e', gaming: '#8a5cf5',
+    creator: '#f26bd8', dark: '#b02cff', frozen: '#7fdcff', lava: '#ff7a3d',
+    slurp: '#39e0c4', shadow: '#8b5cf6'
+  };
+
+  var state = {
+    model: null,
+    renderedHash: null,
+    busy: false,
+    lastOk: 0,
+    nextCheckAt: 0,
+    error: null,
+    filter: '',
+    zoom: 80,
+    updatedAt: 0
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $('app');
+  var statusEl = $('status');
+  var statusText = $('statusText');
+  var nextEl = $('nextCheck');
+  var chipsEl = $('chips');
+  var toastEl = $('toast');
+  var searchEl = $('search');
+  var refreshEl = $('refresh');
+
+  /* ---------------- helpers ---------------- */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+  function seriesColor(item) {
+    var s = (item && item.series && (item.series.value || '')) || '';
+    if (/star wars/i.test(s)) return '#3d7bff';
+    if (/marvel/i.test(s)) return '#e23b3b';
+    if (/dc/i.test(s)) return '#7b8a9e';
+    if (/icon/i.test(s)) return '#4fe3e4';
+    if (/gaming/i.test(s)) return '#8a5cf5';
+    if (/creator/i.test(s)) return '#f26bd8';
+    if (/mercedes/i.test(s)) return '#c8c8c8';
+    return null;
+  }
+  function colorOf(e) {
+    var p = (e.brItems && e.brItems[0]) || (e.cars && e.cars[0]) || null;
+    if (!p) return e.tracks ? '#8b5cf6' : '#4fe3e4';
+    return seriesColor(p) || RARITY[(p.rarity && p.rarity.value) || ''] || '#8b97a3';
+  }
+  function imageOf(e) {
+    if (e.bundle && e.bundle.image) return e.bundle.image;
+    var it = e.brItems && e.brItems[0];
+    if (it && it.images) {
+      if (it.images.featured) return it.images.featured;
+      if (it.images.icon) return it.images.icon;
+      if (it.images.smallIcon) return it.images.smallIcon;
+    }
+    if (e.newDisplayAsset && e.newDisplayAsset.renderImages && e.newDisplayAsset.renderImages[0]) {
+      return e.newDisplayAsset.renderImages[0].image;
+    }
+    if (e.tracks && e.tracks[0]) return e.tracks[0].albumArt;
+    var car = e.cars && e.cars[0];
+    if (car && car.images) return car.images.large || car.images.small;
+    if (e.instruments && e.instruments[0] && e.instruments[0].images) {
+      return e.instruments[0].images.large || e.instruments[0].images.small;
+    }
+    return null;
+  }
+  function nameOf(e) {
+    if (e.bundle && e.bundle.name) return e.bundle.name;
+    if (e.tracks && e.tracks[0]) return e.tracks[0].title;
+    if (e.brItems && e.brItems.length) {
+      var f = e.brItems[0].name;
+      return e.brItems.length > 1 ? f + ' +' + (e.brItems.length - 1) : f;
+    }
+    if (e.cars && e.cars.length) {
+      var c = e.cars[0].name;
+      return e.cars.length > 1 ? c + ' +' + (e.cars.length - 1) : c;
+    }
+    if (e.instruments && e.instruments.length) return e.instruments[0].name;
+    var m = /1 x (.*?) for/.exec(e.devName || '');
+    return m ? m[1] : (e.devName || 'Unknown');
+  }
+  function subOf(e) {
+    if (e.bundle) return 'באנדל';
+    if (e.tracks && e.tracks[0]) return 'ג׳אם טראק · ' + (e.tracks[0].artist || '');
+    if (e.instruments && e.instruments[0]) return 'כלי נגינה';
+    if (e.cars && e.cars[0]) return 'רכב';
+    var it = e.brItems && e.brItems[0];
+    if (it && it.type) {
+      var map = {
+        outfit: 'סקין', backpack: 'גב', pickaxe: 'קוטף', emote: 'אמוט',
+        emoji: 'אימוטי', wrap: 'ריפוד', glider: 'גלידר', shoe: 'נעליים',
+        sidekick: 'לוויין', loadingscreen: 'מסך טעינה'
+      };
+      return map[it.type.value] || it.type.displayValue || '';
+    }
+    return '';
+  }
+  function sectionOf(e) {
+    if (e.tracks) return 'tracks';
+    if (e.instruments) return 'instruments';
+    if (e.cars) return 'cars';
+    if (e.bundle) return 'bundles';
+    var t = e.brItems && e.brItems[0] && e.brItems[0].type && e.brItems[0].type.value;
+    if (t === 'outfit') return 'outfits';
+    if (t === 'backpack') return 'backblings';
+    if (t === 'pickaxe') return 'pickaxes';
+    if (t === 'emote' || t === 'emoji') return 'emotes';
+    if (t === 'wrap') return 'wraps';
+    if (t === 'glider') return 'gliders';
+    if (t === 'shoe') return 'shoes';
+    if (t === 'sidekick') return 'sidekicks';
+    return 'other';
+  }
+
+  function buildModel(data) {
+    var items = [];
+    var deals = 0;
+    data.entries.forEach(function (e) {
+      var img = imageOf(e);
+      if (!img) return;
+      var item = {
+        n: nameOf(e),
+        s: subOf(e),
+        i: img,
+        c: colorOf(e),
+        p: e.finalPrice || 0,
+        r: e.regularPrice || 0,
+        ne: !!(e.banner && /new/i.test(e.banner.value || '')),
+        bu: !!e.bundle,
+        sec: sectionOf(e)
+      };
+      if (item.r > item.p) deals++;
+      items.push(item);
+    });
+    return {
+      hash: data.hash || '',
+      date: data.date || '',
+      savedAt: Date.now(),
+      total: items.length,
+      deals: deals,
+      items: items
+    };
+  }
+
+  /* ---------------- render ---------------- */
+  function render(model, opts) {
+    opts = opts || {};
+    var items = model.items || [];
+
+    $('shopDate').textContent = model.date ? model.date.slice(0, 10).split('-').reverse().join('/') : '—';
+    $('totalCount').textContent = fmt(model.total);
+    $('dealCount').textContent = fmt(model.deals);
+
+    var bySec = {};
+    items.forEach(function (it) {
+      (bySec[it.sec] || (bySec[it.sec] = [])).push(it);
+    });
+
+    var chips = [];
+    var html = [];
+    SECTIONS.forEach(function (def) {
+      var key = def[0], he = def[1], en = def[2], accent = def[3];
+      var list = bySec[key];
+      if (!list || !list.length) return;
+      chips.push('<a class="chip" href="#sec-' + key + '">' + esc(he) + ' <b>' + list.length + '</b></a>');
+      html.push('<section id="sec-' + key + '" data-total="' + list.length + '">');
+      html.push('<div class="sec-head"><div class="bar" style="background:' + accent + '"></div><h2>' + esc(he) + '</h2><span class="en">' + esc(en) + '</span><span class="count">' + list.length + '</span></div>');
+      html.push('<div class="grid">');
+      list.forEach(function (it) {
+        var sale = it.r > it.p;
+        var pct = sale ? Math.round((1 - it.p / it.r) * 100) : 0;
+        var badges = '';
+        if (it.ne) badges += '<span class="badge new">NEW</span>';
+        if (sale) badges += '<span class="badge sale">-' + pct + '%</span>';
+        if (it.bu) badges += '<span class="badge bundle">BUNDLE</span>';
+        html.push(
+          '<article class="card" style="--c:' + it.c + '" data-search="' + esc((it.n + ' ' + it.s).toLowerCase()) + '">' +
+            (badges ? '<div class="badges">' + badges + '</div>' : '') +
+            '<div class="thumb"><img loading="lazy" decoding="async" src="' + esc(it.i) + '" alt=""></div>' +
+            '<div class="info">' +
+              '<div class="name">' + esc(it.n) + '</div>' +
+              '<div class="type">' + esc(it.s) + '</div>' +
+              '<div class="price"><span class="coin"></span><span class="now">' + fmt(it.p) + '</span>' +
+                (sale ? '<span class="was">' + fmt(it.r) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      });
+      html.push('</div></section>');
+    });
+
+    chipsEl.innerHTML = chips.join('');
+    app.innerHTML = html.join('') +
+      '<div class="empty hidden" id="emptyMsg">לא נמצאו פריטים לחיפוש הזה.</div>';
+
+    state.model = model;
+    state.renderedHash = model.hash;
+    applyFilter();
+
+    var lb = $('lastBuild');
+    if (lb && model.savedAt) {
+      lb.textContent = new Date(model.savedAt).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    if (opts.fromCache) {
+      setStatus('ok', 'מציג נתונים שמורים · בודק עדכונים…');
+    } else if (opts.changed) {
+      state.updatedAt = Date.now();
+      setStatus('updated', 'השופ התעדכן עכשיו ✓');
+      toast();
+    } else {
+      state.updatedAt = 0;
+      setStatus('ok', 'מעודכן · נבדק לאחרונה עכשיו');
+    }
+  }
+
+  function applyFilter() {
+    var q = state.filter;
+    var found = 0;
+    Array.prototype.forEach.call(app.querySelectorAll('section'), function (sec) {
+      var vis = 0;
+      Array.prototype.forEach.call(sec.querySelectorAll('.card'), function (card) {
+        var ok = !q || card.getAttribute('data-search').indexOf(q) !== -1;
+        card.classList.toggle('hidden', !ok);
+        if (ok) vis++;
+      });
+      sec.classList.toggle('hidden', vis === 0);
+      var c = sec.querySelector('.count');
+      if (c) c.textContent = q ? vis + ' / ' + sec.getAttribute('data-total') : sec.getAttribute('data-total');
+      found += vis;
+    });
+    var empty = $('emptyMsg');
+    if (empty) empty.classList.toggle('hidden', found > 0);
+    Array.prototype.forEach.call(chipsEl.querySelectorAll('.chip'), function (chip) {
+      var sec = document.getElementById(chip.getAttribute('href').slice(1));
+      chip.classList.toggle('hidden', !sec || sec.classList.contains('hidden'));
+    });
+  }
+
+  /* ---------------- status / toast ---------------- */
+  function setStatus(mode, text) {
+    statusEl.className = 'status ' + mode;
+    statusText.textContent = text;
+  }
+  var toastTimer = null;
+  function toast() {
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 6000);
+  }
+  function ago(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    if (s < 5) return 'עכשיו';
+    if (s < 60) return 'לפני ' + s + ' שניות';
+    var m = Math.round(s / 60);
+    if (m < 60) return 'לפני ' + m + ' דק׳';
+    return 'לפני ' + Math.round(m / 60) + ' שעות';
+  }
+  function leftText(ms) {
+    var m = Math.max(0, Math.round(ms / 60000));
+    if (m >= 60) {
+      var h = Math.floor(m / 60);
+      var rest = m % 60;
+      var hText = h === 1 ? 'שעה' : (h === 2 ? 'שעתיים' : h + ' שעות');
+      return rest ? hText + ' ו־' + rest + ' דק׳' : hText;
+    }
+    if (m >= 1) return m + ' דק׳';
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    return s + ' שניות';
+  }
+
+  /* ---------------- data ---------------- */
+  function loadCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var m = JSON.parse(raw);
+      if (!m || !m.items || !m.items.length) return null;
+      return m;
+    } catch (e) { return null; }
+  }
+  function saveCache(model) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(model)); } catch (e) {}
+  }
+
+  function fetchShop(manual) {
+    if (state.embedded) return;
+    if (state.busy) return;
+    state.busy = true;
+    refreshEl.classList.add('spin');
+    setStatus('loading', 'בודק עדכונים…');
+    nextEl.textContent = '';
+
+    var ctrl = new AbortController();
+    var timeout = setTimeout(function () { ctrl.abort(); }, 30000);
+
+    fetch(API + '&_=' + Date.now(), { cache: 'no-store', signal: ctrl.signal })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        if (!json || json.status !== 200 || !json.data || !json.data.entries) {
+          throw new Error('bad payload');
+        }
+        var model = buildModel(json.data);
+        var changed = !!state.renderedHash && model.hash !== state.renderedHash;
+        saveCache(model);
+        state.lastOk = Date.now();
+        state.error = null;
+        render(model, { changed: changed });
+        state.nextCheckAt = Date.now() + POLL_MS;
+      })
+      .catch(function (err) {
+        state.error = err;
+        if (state.model) {
+          setStatus('err', 'אין חיבור — מציג נתונים אחרונים');
+        } else {
+          setStatus('err', 'לא הצלחתי לטעון את השופ — מנסה שוב');
+          app.innerHTML = '<div class="empty">לא הצלחתי לטעון את השופ.<br>בודק שוב בעוד חצי שעה…</div>';
+        }
+        state.nextCheckAt = Date.now() + RETRY_MS;
+      })
+      .then(function () {
+        clearTimeout(timeout);
+        state.busy = false;
+        refreshEl.classList.remove('spin');
+      });
+  }
+
+  /* ---------------- zoom ---------------- */
+  function setZoom(z) {
+    state.zoom = z;
+    document.documentElement.style.setProperty('--zoom', String(z / 100));
+    try { localStorage.setItem(ZOOM_KEY, String(z)); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zoom]'), function (b) {
+      b.classList.toggle('active', Number(b.getAttribute('data-zoom')) === z);
+    });
+  }
+
+  /* ---------------- tick ---------------- */
+  function tick() {
+    if (!state.busy && state.nextCheckAt && Date.now() >= state.nextCheckAt) {
+      fetchShop(false);
+    }
+    if (state.updatedAt && Date.now() - state.updatedAt > 8000) {
+      state.updatedAt = 0;
+      statusEl.className = 'status ok';
+    }
+    if (state.busy) {
+      nextEl.textContent = 'בודק עכשיו…';
+    } else if (state.nextCheckAt) {
+      var left = state.nextCheckAt - Date.now();
+      nextEl.textContent = 'בדיקה אוטומטית בעוד ' + leftText(left);
+    }
+    if (state.lastOk && !state.busy && !state.error) {
+      var base = 'מעודכן · נבדק ' + ago(Date.now() - state.lastOk);
+      if (!statusEl.classList.contains('updated')) statusText.textContent = base;
+    }
+  }
+
+  /* ---------------- events ---------------- */
+  searchEl.addEventListener('input', function (e) {
+    state.filter = e.target.value.trim().toLowerCase();
+    applyFilter();
+  });
+  refreshEl.addEventListener('click', function () { fetchShop(true); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-zoom]'), function (b) {
+    b.addEventListener('click', function () { setZoom(Number(b.getAttribute('data-zoom'))); });
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && !state.busy && Date.now() - state.lastOk > POLL_MS) {
+      fetchShop(false);
+    }
+  });
+  window.addEventListener('focus', function () {
+    if (!state.busy && Date.now() - state.lastOk > POLL_MS) fetchShop(false);
+  });
+
+  /* ---------------- boot ---------------- */
+  var savedZoom = null;
+  try { savedZoom = Number(localStorage.getItem(ZOOM_KEY)); } catch (e) {}
+  setZoom(savedZoom && savedZoom >= 40 && savedZoom <= 130 ? savedZoom : 80);
+
+  var embedded = window.__SHOP_MODEL__ || null;
+
+  if (embedded && embedded.items && embedded.items.length) {
+    // גרסה סטטית שמתעדכנת בשרת (אתר hosted) — אין צורך למשוך מהדפדפן
+    state.embedded = true;
+    render(embedded, {});
+    state.lastOk = Date.now();
+    $('status').className = 'status ok';
+    statusText.textContent = 'מעודכן · עודכן ' + ago(Date.now() - (embedded.savedAt || Date.now()));
+    nextEl.textContent = 'מתעדכן אוטומטית כל 3 שעות';
+    refreshEl.title = 'טען גרסה מעודכנת';
+    refreshEl.addEventListener('click', function (e) {
+      e.preventDefault();
+      state.nextCheckAt = 0;
+      refreshEl.classList.add('spin');
+      setTimeout(function () { location.reload(); }, 120);
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && !state.busy && Date.now() - state.lastOk > POLL_MS) {
+        location.reload();
+      }
+    });
+    setInterval(function () {
+      if (state.lastOk) statusText.textContent = 'מעודכן · עודכן ' + ago(Date.now() - state.lastOk);
+    }, 30000);
+    window.__shopApp = { state: state, refresh: function () { location.reload(); }, rerender: function () { render(state.model, {}); } };
+    return;
+  }
+
+  var cached = loadCache();
+  if (cached) {
+    render(cached, { fromCache: true });
+  }
+
+  fetchShop(false);
+  setInterval(tick, 1000);
+
+  // debug hook (used for verification, harmless)
+  window.__shopApp = {
+    state: state,
+    refresh: function () { fetchShop(true); },
+    rerender: function () { if (state.model) render(state.model, {}); }
+  };
+})();
+</script>
+</body>
+</html>
