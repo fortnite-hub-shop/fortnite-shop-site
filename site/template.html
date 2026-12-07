@@ -30,6 +30,7 @@
   button, input { font: inherit; }
   button { cursor: pointer; }
   .hidden { display: none !important; }
+  html.no-scroll { overflow: hidden; }
 
   /* ---------- sticky top ---------- */
   .topbar {
@@ -182,6 +183,78 @@
   }
   #toast.show { transform: translate(-50%, 0); opacity: 1; }
 
+  .card:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+  /* ---------- item modal ---------- */
+  #modal {
+    position: fixed; inset: 0; z-index: 200; display: none;
+    zoom: calc(1 / var(--zoom, 1));
+  }
+  #modal.open { display: block; }
+  .m-backdrop { position: absolute; inset: 0; background: rgba(4,7,14,.8); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
+  .m-box {
+    position: absolute; inset: 3vh 4.5vw; display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(310px, .6fr); gap: 22px;
+    padding: 22px; border-radius: 22px;
+    background: linear-gradient(180deg, #111a30, #0a1020);
+    border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 44px 100px rgba(0,0,0,.65);
+  }
+  .m-stage {
+    position: relative; border-radius: 16px; overflow: hidden;
+    display: grid; place-items: center; padding: 18px;
+    background:
+      radial-gradient(120% 90% at 50% 34%, color-mix(in srgb, var(--mc, #4fe3e4) 26%, transparent), rgba(255,255,255,.02) 62%, rgba(0,0,0,.3));
+    border: 1px solid rgba(255,255,255,.07);
+    perspective: 1000px; touch-action: none; cursor: grab; min-height: 0;
+  }
+  .m-stage:active { cursor: grabbing; }
+  .m-stage > img {
+    max-width: 88%; max-height: 88%; object-fit: contain;
+    transform-style: preserve-3d; transition: transform .12s ease-out;
+    filter: drop-shadow(0 26px 42px rgba(0,0,0,.55));
+    user-select: none; -webkit-user-drag: none; pointer-events: none;
+  }
+  .m-close, .m-nav {
+    position: absolute; z-index: 3; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(10,16,32,.75); color: #eaf0ff; border-radius: 999px;
+    width: 40px; height: 40px; display: grid; place-items: center; font-size: 19px;
+    transition: .15s;
+  }
+  .m-close:hover, .m-nav:hover { background: rgba(79,227,228,.18); border-color: rgba(79,227,228,.5); }
+  .m-close { top: 12px; inset-inline-end: 12px; }
+  .m-nav { top: 50%; transform: translateY(-50%); font-size: 26px; line-height: 1; }
+  .m-nav.prev { right: 12px; }
+  .m-nav.next { left: 12px; }
+  .m-side { display: flex; flex-direction: column; gap: 9px; min-width: 0; overflow-y: auto; padding: 4px 2px; }
+  .m-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .m-badge { font-size: 10.5px; font-weight: 700; letter-spacing: .5px; padding: 3px 8px; border-radius: 6px; }
+  .m-badge.new { background: var(--cyan); color: #04222a; }
+  .m-badge.sale { background: #ff5d7a; color: #2a0009; }
+  .m-badge.bundle { background: rgba(255,255,255,.16); color: #fff; }
+  .m-count { margin-inline-start: auto; font-size: 12px; color: #8697b8; }
+  #mTitle { font-size: 26px; line-height: 1.15; }
+  .m-sub { color: #9fb0d0; font-size: 13px; }
+  .m-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+  .m-chip { font-size: 11.5px; color: #cfdcf5; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); padding: 3px 9px; border-radius: 999px; }
+  #mDesc { font-size: 13.5px; line-height: 1.5; color: #b9c7e3; }
+  .m-price { display: flex; align-items: center; gap: 9px; margin-top: 2px; }
+  .m-price .now { font-size: 24px; }
+  .m-price .was { font-size: 14px; }
+  .m-price .coin { width: 19px; height: 19px; }
+  .m-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 7px; margin-top: 4px; }
+  .m-thumb {
+    position: relative; padding: 4px; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09);
+    transition: .15s; display: flex; flex-direction: column; gap: 2px; align-items: center;
+  }
+  .m-thumb img { width: 100%; aspect-ratio: 1/1; object-fit: contain; }
+  .m-thumb span { font-size: 9.5px; color: #8fa0c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .m-thumb:hover { background: rgba(79,227,228,.12); border-color: rgba(79,227,228,.4); }
+  .m-thumb.on { border-color: var(--cyan); background: rgba(79,227,228,.16); }
+  .m-hint { margin-top: auto; font-size: 11.5px; color: #6f7f9f; display: flex; justify-content: space-between; gap: 8px; }
+  .m-zoomtag { font-size: 11.5px; color: #9fe9ff; }
+
   @media (max-width: 900px) {
     .topbar-inner, .wrap { padding-left: 16px; padding-right: 16px; }
     h1 { font-size: 22px; }
@@ -190,6 +263,10 @@
     .next { display: none; }
     .grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; }
     section { scroll-margin-top: 170px; }
+    .m-box { inset: 1.5vh 2.5vw; grid-template-columns: 1fr; gap: 10px; padding: 12px; }
+    .m-stage { min-height: 42vh; }
+    #mTitle { font-size: 20px; }
+    .m-side { max-height: 42vh; }
   }
 </style>
 <!--SHOP_MODEL-->
@@ -241,6 +318,31 @@
 </div>
 
 <div id="toast">השופ התעדכן! 🎉</div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="m-backdrop" data-close></div>
+  <div class="m-box">
+    <button class="m-close" data-close aria-label="סגור">✕</button>
+    <button class="m-nav prev" id="mPrev" aria-label="הפריט הקודם">›</button>
+    <button class="m-nav next" id="mNext" aria-label="הפריט הבא">‹</button>
+    <div class="m-stage" id="mStage">
+      <img id="mImg" alt="" draggable="false">
+    </div>
+    <div class="m-side">
+      <div class="m-top" id="mTop"></div>
+      <h3 id="mTitle">—</h3>
+      <div class="m-sub" id="mSub"></div>
+      <div class="m-chips" id="mChips"></div>
+      <p id="mDesc"></p>
+      <div class="m-price" id="mPrice"></div>
+      <div class="m-thumbs" id="mThumbs"></div>
+      <div class="m-hint">
+        <span>גרור לסיבוב · גלגלת לזום · לחיצה כפולה לאיפוס</span>
+        <span class="m-zoomtag" id="mZoomLabel">100%</span>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -389,12 +491,55 @@
     return 'other';
   }
 
+  function galleryOf(e) {
+    var out = [], seen = {};
+    function add(u, l) {
+      if (!u || seen[u] || out.length >= 14) return;
+      seen[u] = 1;
+      out.push({ u: u, l: l || 'תמונה' });
+    }
+    var it = e.brItems && e.brItems[0];
+    if (it && it.images) {
+      add(it.images.featured, 'פוזה');
+      add(it.images.icon, 'אייקון');
+    }
+    if (e.newDisplayAsset && e.newDisplayAsset.renderImages) {
+      e.newDisplayAsset.renderImages.forEach(function (r) {
+        if (r && r.image) add(r.image, 'רנדר');
+      });
+    }
+    if (it && it.variants) {
+      it.variants.forEach(function (v) {
+        (v.options || []).forEach(function (o) {
+          add(o.image, 'סטייל · ' + (o.name || v.channel || ''));
+        });
+      });
+    }
+    if (it && it.images) {
+      if (it.images.lego) add(it.images.lego.large || it.images.lego.small, 'LEGO');
+      if (it.images.bean) add(it.images.bean.large || it.images.bean.small, 'בין');
+    }
+    if (e.bundle && e.bundle.image) add(e.bundle.image, 'באנדל');
+    var car = e.cars && e.cars[0];
+    if (car && car.images) {
+      add(car.images.large, 'גדול');
+      add(car.images.small, 'קטן');
+    }
+    if (e.instruments && e.instruments[0] && e.instruments[0].images) {
+      add(e.instruments[0].images.large, 'גדול');
+      add(e.instruments[0].images.small, 'קטן');
+    }
+    if (e.tracks && e.tracks[0]) add(e.tracks[0].albumArt, 'עטיפה');
+    return out;
+  }
+
   function buildModel(data) {
     var items = [];
     var deals = 0;
     data.entries.forEach(function (e) {
       var img = imageOf(e);
       if (!img) return;
+      var it = e.brItems && e.brItems[0];
       var item = {
         n: nameOf(e),
         s: subOf(e),
@@ -404,8 +549,14 @@
         r: e.regularPrice || 0,
         ne: !!(e.banner && /new/i.test(e.banner.value || '')),
         bu: !!e.bundle,
-        sec: sectionOf(e)
+        sec: sectionOf(e),
+        d: (it && it.description) || '',
+        ra: (it && it.rarity && it.rarity.displayValue) || '',
+        se: (it && it.series && it.series.displayValue) || '',
+        st: (it && it.set && it.set.name) || '',
+        g: galleryOf(e)
       };
+      item._i = items.length;
       if (item.r > item.p) deals++;
       items.push(item);
     });
@@ -451,7 +602,7 @@
         if (sale) badges += '<span class="badge sale">-' + pct + '%</span>';
         if (it.bu) badges += '<span class="badge bundle">BUNDLE</span>';
         html.push(
-          '<article class="card" style="--c:' + it.c + '" data-search="' + esc((it.n + ' ' + it.s).toLowerCase()) + '">' +
+          '<article class="card" style="--c:' + it.c + '" data-i="' + (it._i != null ? it._i : '') + '" tabindex="0" role="button" title="לחץ לצפייה מוגדלת" aria-label="' + esc(it.n) + ' — פתח תצוגה מוגדלת" data-search="' + esc((it.n + ' ' + it.s).toLowerCase()) + '">' +
             (badges ? '<div class="badges">' + badges + '</div>' : '') +
             '<div class="thumb"><img loading="lazy" decoding="async" src="' + esc(it.i) + '" alt=""></div>' +
             '<div class="info">' +
@@ -514,6 +665,181 @@
       chip.classList.toggle('hidden', !sec || sec.classList.contains('hidden'));
     });
   }
+
+  /* ---------------- item modal ---------------- */
+  var modalEl = $('modal');
+  var mImg = $('mImg');
+  var mStage = $('mStage');
+  var mThumbs = $('mThumbs');
+  var mState = { list: [], pos: 0, zoom: 1, rx: 0, ry: 0, panX: 0, panY: 0, drag: null };
+
+  function visibleIdx() {
+    var out = [];
+    Array.prototype.forEach.call(app.querySelectorAll('.card'), function (c) {
+      if (!c.classList.contains('hidden')) {
+        var i = Number(c.getAttribute('data-i'));
+        if (!isNaN(i)) out.push(i);
+      }
+    });
+    return out;
+  }
+
+  function applyImg() {
+    mImg.style.transform =
+      'rotateX(' + mState.rx + 'deg) rotateY(' + mState.ry + 'deg) ' +
+      'translate(' + mState.panX + 'px,' + mState.panY + 'px) scale(' + mState.zoom + ')';
+  }
+
+  function resetView() {
+    mState.zoom = 1; mState.rx = 0; mState.ry = 0; mState.panX = 0; mState.panY = 0;
+    applyImg();
+    var z = $('mZoomLabel');
+    if (z) z.textContent = '100%';
+  }
+
+  function setThumb(url) {
+    mImg.src = url;
+    Array.prototype.forEach.call(mThumbs.children, function (b) {
+      b.classList.toggle('on', b.getAttribute('data-url') === url);
+    });
+  }
+
+  function fillModal() {
+    if (!mState.list.length || !state.model) return;
+    var it = state.model.items[mState.list[mState.pos]];
+    if (!it) return;
+
+    resetView();
+    mStage.style.setProperty('--mc', it.c || '#4fe3e4');
+
+    var sale = it.r > it.p;
+    var pct = sale ? Math.round((1 - it.p / it.r) * 100) : 0;
+    var badges = '';
+    if (it.ne) badges += '<span class="m-badge new">NEW</span>';
+    if (sale) badges += '<span class="m-badge sale">-' + pct + '%</span>';
+    if (it.bu) badges += '<span class="m-badge bundle">BUNDLE</span>';
+    $('mTop').innerHTML = badges + '<span class="m-count">' + (mState.pos + 1) + ' / ' + mState.list.length + '</span>';
+
+    $('mTitle').textContent = it.n;
+    $('mSub').textContent = it.s || '';
+
+    var chips = [];
+    if (it.ra) chips.push('<span class="m-chip">' + esc(it.ra) + '</span>');
+    if (it.se) chips.push('<span class="m-chip">' + esc(it.se) + '</span>');
+    if (it.st) chips.push('<span class="m-chip">סט: ' + esc(it.st) + '</span>');
+    $('mChips').innerHTML = chips.join('');
+
+    $('mDesc').textContent = it.d || '';
+    $('mDesc').style.display = it.d ? '' : 'none';
+
+    $('mPrice').innerHTML = '<span class="coin"></span><span class="now">' + fmt(it.p) + '</span>' +
+      (sale ? '<span class="was">' + fmt(it.r) + '</span><span class="m-badge sale">-' + pct + '%</span>' : '');
+
+    var g = (it.g && it.g.length) ? it.g : [{ u: it.i, l: 'תמונה' }];
+    mThumbs.innerHTML = g.map(function (x) {
+      return '<button class="m-thumb" data-url="' + esc(x.u) + '" title="' + esc(x.l) + '">' +
+        '<img loading="lazy" src="' + esc(x.u) + '" alt=""><span>' + esc(x.l) + '</span></button>';
+    }).join('');
+    setThumb(g[0].u);
+
+    var many = mState.list.length > 1;
+    $('mPrev').style.visibility = many ? '' : 'hidden';
+    $('mNext').style.visibility = many ? '' : 'hidden';
+  }
+
+  function openItem(i) {
+    if (!state.model) return;
+    var vis = visibleIdx();
+    var pos = vis.indexOf(i);
+    if (pos < 0) {
+      vis = state.model.items.map(function (_, k) { return k; });
+      pos = vis.indexOf(i);
+    }
+    mState.list = vis;
+    mState.pos = Math.max(0, pos);
+    modalEl.classList.add('open');
+    document.documentElement.classList.add('no-scroll');
+    fillModal();
+  }
+
+  function closeModal() {
+    modalEl.classList.remove('open');
+    document.documentElement.classList.remove('no-scroll');
+    mImg.removeAttribute('src');
+  }
+
+  function move(d) {
+    if (mState.list.length < 2) return;
+    mState.pos = (mState.pos + d + mState.list.length) % mState.list.length;
+    fillModal();
+  }
+
+  app.addEventListener('click', function (ev) {
+    var card = ev.target.closest ? ev.target.closest('.card') : null;
+    if (!card) return;
+    var i = Number(card.getAttribute('data-i'));
+    if (!isNaN(i)) openItem(i);
+  });
+  app.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var card = ev.target.closest ? ev.target.closest('.card') : null;
+    if (!card) return;
+    var i = Number(card.getAttribute('data-i'));
+    if (!isNaN(i)) { ev.preventDefault(); openItem(i); }
+  });
+
+  modalEl.addEventListener('click', function (ev) {
+    if (ev.target.closest && ev.target.closest('[data-close]')) closeModal();
+  });
+  $('mPrev').addEventListener('click', function () { move(-1); });
+  $('mNext').addEventListener('click', function () { move(1); });
+
+  mThumbs.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.m-thumb') : null;
+    if (b) setThumb(b.getAttribute('data-url'));
+  });
+
+  mStage.addEventListener('wheel', function (ev) {
+    ev.preventDefault();
+    mState.zoom = Math.min(3, Math.max(1, mState.zoom + (ev.deltaY < 0 ? 0.2 : -0.2)));
+    if (mState.zoom === 1) { mState.panX = 0; mState.panY = 0; mState.rx = 0; mState.ry = 0; }
+    applyImg();
+    var zl = $('mZoomLabel');
+    if (zl) zl.textContent = Math.round(mState.zoom * 100) + '%';
+  }, { passive: false });
+
+  mStage.addEventListener('pointerdown', function (ev) {
+    if (mState.zoom <= 1) return;
+    mState.drag = { x: ev.clientX, y: ev.clientY, px: mState.panX, py: mState.panY };
+    try { mStage.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  mStage.addEventListener('pointermove', function (ev) {
+    if (mState.drag) {
+      mState.panX = mState.drag.px + (ev.clientX - mState.drag.x);
+      mState.panY = mState.drag.py + (ev.clientY - mState.drag.y);
+      applyImg();
+      return;
+    }
+    if (mState.zoom > 1) return;
+    var r = mStage.getBoundingClientRect();
+    mState.ry = ((ev.clientX - r.left) / r.width - 0.5) * 18;
+    mState.rx = -((ev.clientY - r.top) / r.height - 0.5) * 14;
+    applyImg();
+  });
+  mStage.addEventListener('pointerup', function () { mState.drag = null; });
+  mStage.addEventListener('pointercancel', function () { mState.drag = null; });
+  mStage.addEventListener('pointerleave', function () {
+    mState.drag = null;
+    if (mState.zoom <= 1) { mState.rx = 0; mState.ry = 0; applyImg(); }
+  });
+  mStage.addEventListener('dblclick', resetView);
+
+  document.addEventListener('keydown', function (ev) {
+    if (!modalEl.classList.contains('open')) return;
+    if (ev.key === 'Escape') { closeModal(); return; }
+    if (ev.key === 'ArrowLeft') { ev.preventDefault(); move(1); }
+    else if (ev.key === 'ArrowRight') { ev.preventDefault(); move(-1); }
+  });
 
   /* ---------------- status / toast ---------------- */
   function setStatus(mode, text) {
