@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortnite Item Shop · חי</title>
+<style>
+  :root {
+    --zoom: 0.8;
+    --bg: #070b16;
+    --line: rgba(255,255,255,.08);
+    --muted: #8fa0c2;
+    --cyan: #4fe3e4;
+    --gold: #eaf6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); scroll-behavior: smooth; }
+  body {
+    zoom: var(--zoom);
+    min-height: 100vh;
+    font-family: "Segoe UI", "Arial Hebrew", Arial, sans-serif;
+    color: #eaf0ff;
+    background:
+      radial-gradient(1400px 520px at 12% -6%, rgba(79,227,228,.16), transparent 60%),
+      radial-gradient(1200px 520px at 92% -2%, rgba(180,91,234,.18), transparent 60%),
+      linear-gradient(180deg, #0a1022 0%, #070b16 45%, #070b16 100%);
+    background-attachment: fixed;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ---------- sticky top ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7,11,22,.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { max-width: 2400px; margin: 0 auto; padding: 16px 34px 12px; }
+  .row1 { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { display: flex; align-items: center; gap: 18px; min-width: 0; }
+  .logo {
+    width: 54px; height: 54px; border-radius: 15px; flex: none;
+    background: linear-gradient(135deg, #4fe3e4, #7c4dff 60%, #f26bd8);
+    display: grid; place-items: center; font-size: 28px;
+    box-shadow: 0 10px 34px rgba(79,227,228,.3);
+  }
+  h1 {
+    font-size: 30px; letter-spacing: .5px; line-height: 1; white-space: nowrap;
+    background: linear-gradient(90deg, #fff, #9fe9ff 55%, #d3b6ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-transform: uppercase;
+  }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 7px; }
+  .sub b { color: #dfe9ff; font-weight: 600; }
+  .stats { display: flex; gap: 10px; flex: none; }
+  .stat {
+    min-width: 92px; padding: 8px 14px; border-radius: 12px; text-align: center;
+    background: rgba(255,255,255,.045); border: 1px solid var(--line);
+  }
+  .stat b { display: block; font-size: 21px; line-height: 1.1; color: #fff; }
+  .stat span { font-size: 11.5px; color: var(--muted); }
+
+  .row2 { display: flex; align-items: center; gap: 12px; margin-top: 13px; flex-wrap: wrap; }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 13px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.045); border: 1px solid var(--line);
+    color: #cfe0ff; white-space: nowrap;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #7e8aa5; flex: none; }
+  .status.ok .dot { background: #3ddc97; box-shadow: 0 0 10px #3ddc97; }
+  .status.err .dot { background: #ff5d7a; box-shadow: 0 0 10px #ff5d7a; }
+  .status.loading .dot { background: #ffd166; animation: pulse 1s infinite; }
+  .status.updated .dot { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+  .next { font-size: 12.5px; color: #7f8fb0; white-space: nowrap; }
+  .spacer { flex: 1; }
+
+  .search {
+    width: 240px; max-width: 42vw; padding: 8px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.055); border: 1px solid var(--line);
+    color: #fff; outline: none; transition: border-color .15s, background .15s;
+  }
+  .search::placeholder { color: #7283a6; }
+  .search:focus { border-color: rgba(79,227,228,.55); background: rgba(79,227,228,.07); }
+  .btn {
+    padding: 8px 14px; border-radius: 999px; color: #eaf0ff;
+    background: rgba(255,255,255,.055); border: 1px solid var(--line);
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .btn:hover { background: rgba(79,227,228,.14); border-color: rgba(79,227,228,.45); }
+  .btn:active { transform: scale(.97); }
+  .btn.spin { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg) } }
+
+  .zoom { display: flex; align-items: center; gap: 3px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+  .zoom button {
+    border: 0; background: transparent; color: #9fb0d0; font-size: 12.5px;
+    padding: 5px 9px; border-radius: 999px; transition: .15s;
+  }
+  .zoom button:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .zoom button.active { background: var(--cyan); color: #04222a; font-weight: 700; }
+
+  /* ---------- chips ---------- */
+  .wrap { max-width: 2400px; margin: 0 auto; padding: 0 34px 60px; }
+  .chips { display: flex; gap: 9px; overflow-x: auto; padding: 20px 0 6px; scrollbar-width: thin; }
+  .chip {
+    flex: none; display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 13px; border-radius: 999px; font-size: 13.5px; color: #c7d4ee;
+    background: rgba(255,255,255,.045); border: 1px solid var(--line);
+    transition: .15s;
+  }
+  .chip:hover { background: rgba(79,227,228,.13); border-color: rgba(79,227,228,.4); color: #fff; }
+  .chip b { font-size: 11.5px; color: #8fa0c2; background: rgba(255,255,255,.07); padding: 1px 7px; border-radius: 999px; }
+
+  /* ---------- sections ---------- */
+  section { margin-top: 34px; scroll-margin-top: 190px; }
+  .sec-head { display: flex; align-items: baseline; gap: 13px; margin: 0 4px 16px; }
+  .bar { width: 7px; height: 26px; border-radius: 5px; align-self: center; }
+  .sec-head h2 { font-size: 24px; font-weight: 700; }
+  .sec-head .en { color: #7f8fb0; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.2px; }
+  .sec-head .count {
+    margin-inline-start: auto; font-size: 13px; color: #93a3c4;
+    background: rgba(255,255,255,.05); border: 1px solid var(--line);
+    padding: 3px 11px; border-radius: 999px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 15px; }
+
+  .card {
+    position: relative; border-radius: 15px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+    border: 1px solid rgba(255,255,255,.08);
+    display: flex; flex-direction: column;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .card:before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+    background: var(--c); opacity: .95;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--c) 55%, transparent);
+    box-shadow: 0 16px 34px rgba(0,0,0,.45), 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent);
+  }
+  .thumb {
+    position: relative; aspect-ratio: 1 / 1; display: grid; place-items: center;
+    background: radial-gradient(120% 90% at 50% 34%, color-mix(in srgb, var(--c) 22%, transparent), rgba(0,0,0,0) 70%);
+    padding: 8px;
+  }
+  .thumb img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(0,0,0,.45)); }
+  .badges { position: absolute; top: 9px; inset-inline-start: 9px; display: flex; gap: 5px; z-index: 2; flex-wrap: wrap; }
+  .badge { font-size: 10px; font-weight: 700; letter-spacing: .5px; padding: 3px 7px; border-radius: 6px; }
+  .badge.new { background: var(--cyan); color: #04222a; }
+  .badge.sale { background: #ff5d7a; color: #2a0009; }
+  .badge.bundle { background: rgba(255,255,255,.16); color: #fff; }
+  .info { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 3px; min-height: 78px; }
+  .name { font-size: 14px; font-weight: 600; line-height: 1.26; color: #fff; }
+  .type { font-size: 11px; color: #8fa0c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .price { margin-top: auto; display: flex; align-items: center; gap: 6px; padding-top: 5px; }
+  .coin { width: 14px; height: 14px; border-radius: 50%; background: #bfefff; box-shadow: inset 0 -3px 0 #6cc6e6; flex: none; }
+  .now { font-size: 15px; font-weight: 700; color: var(--gold); }
+  .was { font-size: 11.5px; color: #7686a6; text-decoration: line-through; }
+
+  .empty { margin: 70px auto; text-align: center; color: #9fb0d0; font-size: 18px; }
+  footer {
+    margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line);
+    color: #6f7f9f; font-size: 12.5px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+  footer a { color: #9fe9ff; }
+  footer a:hover { text-decoration: underline; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 90px);
+    z-index: 100; padding: 12px 22px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    background: linear-gradient(90deg, #4fe3e4, #8b5cf6); color: #06121f;
+    box-shadow: 0 14px 40px rgba(79,227,228,.35);
+    opacity: 0; transition: transform .35s ease, opacity .35s ease; pointer-events: none;
+  }
+  #toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+  @media (max-width: 900px) {
+    .topbar-inner, .wrap { padding-left: 16px; padding-right: 16px; }
+    h1 { font-size: 22px; }
+    .logo { width: 44px; height: 44px; font-size: 22px; }
+    .stats { display: none; }
+    .next { display: none; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; }
+    section { scroll-margin-top: 170px; }
+  }
+</style>
+<!--SHOP_MODEL-->
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="row1">
+      <div class="brand">
+        <div class="logo">🛒</div>
+        <div>
+          <h1>Fortnite Item Shop</h1>
+          <div class="sub">כל מה שיש בחנות עכשיו · <b id="shopDate">—</b></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="totalCount">—</b><span>פריטים</span></div>
+        <div class="stat"><b id="dealCount">—</b><span>במבצע</span></div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div id="status" class="status loading"><span class="dot"></span><span id="statusText">טוען את השופ…</span></div>
+      <div id="nextCheck" class="next"></div>
+      <div class="spacer"></div>
+      <input id="search" class="search" type="search" placeholder="חיפוש פריט…" autocomplete="off">
+      <button id="refresh" class="btn" title="בדוק עכשיו">⟳ רענון</button>
+      <div class="zoom" title="זום">
+        <button data-zoom="60">60</button>
+        <button data-zoom="70">70</button>
+        <button data-zoom="80">80</button>
+        <button data-zoom="90">90</button>
+        <button data-zoom="100">100</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav id="chips" class="chips" aria-label="קטגוריות"></nav>
+  <main id="app">
+    <div class="empty" id="loadingMsg">טוען את פריטי השופ…</div>
+  </main>
+  <footer>
+    <span>מתעדכן אוטומטית כל 3 שעות</span>
+    <span>עודכן לאחרונה: <b id="lastBuild">—</b></span>
+  </footer>
+</div>
+
+<div id="toast">השופ התעדכן! 🎉</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API = 'https://fortnite-api.com/v2/shop?language=en';
+  var POLL_MS = 3 * 60 * 60 * 1000;  // בדיקה כל 3 שעות
+  var RETRY_MS = 30 * 60 * 1000;     // ניסיון חוזר אחרי שגיאה (חצי שעה)
+  var CACHE_KEY = 'fnshop:model:v1';
+  var ZOOM_KEY = 'fnshop:zoom';
+
+  var SECTIONS = [
+    ['bundles', 'באנדלים', 'Bundles', '#f26bd8'],
+    ['outfits', 'סקינים', 'Outfits', '#b45bea'],
+    ['backblings', 'גב', 'Back Blings', '#4fe3e4'],
+    ['pickaxes', 'קוטפים', 'Pickaxes', '#2f9be0'],
+    ['emotes', 'אמוטים ואימוג׳י', 'Emotes & Emoji', '#f08a2c'],
+    ['wraps', 'ריפודים', 'Wraps', '#3ddc97'],
+    ['gliders', 'גלידרים', 'Gliders', '#7fdcff'],
+    ['shoes', 'נעליים', 'Shoes', '#f5d13b'],
+    ['sidekicks', 'לוויינים', 'Sidekicks', '#ff6a8e'],
+    ['cars', 'רכבים', 'Cars', '#8a5cf5'],
+    ['other', 'שונות', 'Other', '#8b97a3'],
+    ['instruments', 'כלי נגינה', 'Instruments', '#39e0c4'],
+    ['tracks', 'ג׳אם טראקס', 'Jam Tracks', '#8b5cf6']
+  ];
+
+  var RARITY = {
+    common: '#8b97a3', uncommon: '#4fae3e', rare: '#2f9be0', epic: '#b45bea',
+    legendary: '#f08a2c', mythic: '#f5d13b', exotic: '#ff6a8e', icon: '#4fe3e4',
+    starwars: '#3d7bff', marvel: '#e23b3b', dc: '#7b8a9e', gaming: '#8a5cf5',
+    creator: '#f26bd8', dark: '#b02cff', frozen: '#7fdcff', lava: '#ff7a3d',
+    slurp: '#39e0c4', shadow: '#8b5cf6'
+  };
+
+  var state = {
+    model: null,
+    renderedHash: null,
+    busy: false,
+    lastOk: 0,
+    nextCheckAt: 0,
+    error: null,
+    filter: '',
+    zoom: 80,
+    updatedAt: 0
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $('app');
+  var statusEl = $('status');
+  var statusText = $('statusText');
+  var nextEl = $('nextCheck');
+  var chipsEl = $('chips');
+  var toastEl = $('toast');
+  var searchEl = $('search');
+  var refreshEl = $('refresh');
+
+  /* ---------------- helpers ---------------- */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+  function seriesColor(item) {
+    var s = (item && item.series && (item.series.value || '')) || '';
+    if (/star wars/i.test(s)) return '#3d7bff';
+    if (/marvel/i.test(s)) return '#e23b3b';
+    if (/dc/i.test(s)) return '#7b8a9e';
+    if (/icon/i.test(s)) return '#4fe3e4';
+    if (/gaming/i.test(s)) return '#8a5cf5';
+    if (/creator/i.test(s)) return '#f26bd8';
+    if (/mercedes/i.test(s)) return '#c8c8c8';
+    return null;
+  }
+  function colorOf(e) {
+    var p = (e.brItems && e.brItems[0]) || (e.cars && e.cars[0]) || null;
+    if (!p) return e.tracks ? '#8b5cf6' : '#4fe3e4';
+    return seriesColor(p) || RARITY[(p.rarity && p.rarity.value) || ''] || '#8b97a3';
+  }
+  function imageOf(e) {
+    if (e.bundle && e.bundle.image) return e.bundle.image;
+    var it = e.brItems && e.brItems[0];
+    if (it && it.images) {
+      if (it.images.featured) return it.images.featured;
+      if (it.images.icon) return it.images.icon;
+      if (it.images.smallIcon) return it.images.smallIcon;
+    }
+    if (e.newDisplayAsset && e.newDisplayAsset.renderImages && e.newDisplayAsset.renderImages[0]) {
+      return e.newDisplayAsset.renderImages[0].image;
+    }
+    if (e.tracks && e.tracks[0]) return e.tracks[0].albumArt;
+    var car = e.cars && e.cars[0];
+    if (car && car.images) return car.images.large || car.images.small;
+    if (e.instruments && e.instruments[0] && e.instruments[0].images) {
+      return e.instruments[0].images.large || e.instruments[0].images.small;
+    }
+    return null;
+  }
+  function nameOf(e) {
+    if (e.bundle && e.bundle.name) return e.bundle.name;
+    if (e.tracks && e.tracks[0]) return e.tracks[0].title;
+    if (e.brItems && e.brItems.length) {
+      var f = e.brItems[0].name;
+      return e.brItems.length > 1 ? f + ' +' + (e.brItems.length - 1) : f;
+    }
+    if (e.cars && e.cars.length) {
+      var c = e.cars[0].name;
+      return e.cars.length > 1 ? c + ' +' + (e.cars.length - 1) : c;
+    }
+    if (e.instruments && e.instruments.length) return e.instruments[0].name;
+    var m = /1 x (.*?) for/.exec(e.devName || '');
+    return m ? m[1] : (e.devName || 'Unknown');
+  }
+  function subOf(e) {
+    if (e.bundle) return 'באנדל';
+    if (e.tracks && e.tracks[0]) return 'ג׳אם טראק · ' + (e.tracks[0].artist || '');
+    if (e.instruments && e.instruments[0]) return 'כלי נגינה';
+    if (e.cars && e.cars[0]) return 'רכב';
+    var it = e.brItems && e.brItems[0];
+    if (it && it.type) {
+      var map = {
+        outfit: 'סקין', backpack: 'גב', pickaxe: 'קוטף', emote: 'אמוט',
+        emoji: 'אימוטי', wrap: 'ריפוד', glider: 'גלידר', shoe: 'נעליים',
+        sidekick: 'לוויין', loadingscreen: 'מסך טעינה'
+      };
+      return map[it.type.value] || it.type.displayValue || '';
+    }
+    return '';
+  }
+  function sectionOf(e) {
+    if (e.tracks) return 'tracks';
+    if (e.instruments) return 'instruments';
+    if (e.cars) return 'cars';
+    if (e.bundle) return 'bundles';
+    var t = e.brItems && e.brItems[0] && e.brItems[0].type && e.brItems[0].type.value;
+    if (t === 'outfit') return 'outfits';
+    if (t === 'backpack') return 'backblings';
+    if (t === 'pickaxe') return 'pickaxes';
+    if (t === 'emote' || t === 'emoji') return 'emotes';
+    if (t === 'wrap') return 'wraps';
+    if (t === 'glider') return 'gliders';
+    if (t === 'shoe') return 'shoes';
+    if (t === 'sidekick') return 'sidekicks';
+    return 'other';
+  }
+
+  function buildModel(data) {
+    var items = [];
+    var deals = 0;
+    data.entries.forEach(function (e) {
+      var img = imageOf(e);
+      if (!img) return;
+      var item = {
+        n: nameOf(e),
+        s: subOf(e),
+        i: img,
+        c: colorOf(e),
+        p: e.finalPrice || 0,
+        r: e.regularPrice || 0,
+        ne: !!(e.banner && /new/i.test(e.banner.value || '')),
+        bu: !!e.bundle,
+        sec: sectionOf(e)
+      };
+      if (item.r > item.p) deals++;
+      items.push(item);
+    });
+    return {
+      hash: data.hash || '',
+      date: data.date || '',
+      savedAt: Date.now(),
+      total: items.length,
+      deals: deals,
+      items: items
+    };
+  }
+
+  /* ---------------- render ---------------- */
+  function render(model, opts) {
+    opts = opts || {};
+    var items = model.items || [];
+
+    $('shopDate').textContent = model.date ? model.date.slice(0, 10).split('-').reverse().join('/') : '—';
+    $('totalCount').textContent = fmt(model.total);
+    $('dealCount').textContent = fmt(model.deals);
+
+    var bySec = {};
+    items.forEach(function (it) {
+      (bySec[it.sec] || (bySec[it.sec] = [])).push(it);
+    });
+
+    var chips = [];
+    var html = [];
+    SECTIONS.forEach(function (def) {
+      var key = def[0], he = def[1], en = def[2], accent = def[3];
+      var list = bySec[key];
+      if (!list || !list.length) return;
+      chips.push('<a class="chip" href="#sec-' + key + '">' + esc(he) + ' <b>' + list.length + '</b></a>');
+      html.push('<section id="sec-' + key + '" data-total="' + list.length + '">');
+      html.push('<div class="sec-head"><div class="bar" style="background:' + accent + '"></div><h2>' + esc(he) + '</h2><span class="en">' + esc(en) + '</span><span class="count">' + list.length + '</span></div>');
+      html.push('<div class="grid">');
+      list.forEach(function (it) {
+        var sale = it.r > it.p;
+        var pct = sale ? Math.round((1 - it.p / it.r) * 100) : 0;
+        var badges = '';
+        if (it.ne) badges += '<span class="badge new">NEW</span>';
+        if (sale) badges += '<span class="badge sale">-' + pct + '%</span>';
+        if (it.bu) badges += '<span class="badge bundle">BUNDLE</span>';
+        html.push(
+          '<article class="card" style="--c:' + it.c + '" data-search="' + esc((it.n + ' ' + it.s).toLowerCase()) + '">' +
+            (badges ? '<div class="badges">' + badges + '</div>' : '') +
+            '<div class="thumb"><img loading="lazy" decoding="async" src="' + esc(it.i) + '" alt=""></div>' +
+            '<div class="info">' +
+              '<div class="name">' + esc(it.n) + '</div>' +
+              '<div class="type">' + esc(it.s) + '</div>' +
+              '<div class="price"><span class="coin"></span><span class="now">' + fmt(it.p) + '</span>' +
+                (sale ? '<span class="was">' + fmt(it.r) + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      });
+      html.push('</div></section>');
+    });
+
+    chipsEl.innerHTML = chips.join('');
+    app.innerHTML = html.join('') +
+      '<div class="empty hidden" id="emptyMsg">לא נמצאו פריטים לחיפוש הזה.</div>';
+
+    state.model = model;
+    state.renderedHash = model.hash;
+    applyFilter();
+
+    var lb = $('lastBuild');
+    if (lb && model.savedAt) {
+      lb.textContent = new Date(model.savedAt).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    if (opts.fromCache) {
+      setStatus('ok', 'מציג נתונים שמורים · בודק עדכונים…');
+    } else if (opts.changed) {
+      state.updatedAt = Date.now();
+      setStatus('updated', 'השופ התעדכן עכשיו ✓');
+      toast();
+    } else {
+      state.updatedAt = 0;
+      setStatus('ok', 'מעודכן · נבדק לאחרונה עכשיו');
+    }
+  }
+
+  function applyFilter() {
+    var q = state.filter;
+    var found = 0;
+    Array.prototype.forEach.call(app.querySelectorAll('section'), function (sec) {
+      var vis = 0;
+      Array.prototype.forEach.call(sec.querySelectorAll('.card'), function (card) {
+        var ok = !q || card.getAttribute('data-search').indexOf(q) !== -1;
+        card.classList.toggle('hidden', !ok);
+        if (ok) vis++;
+      });
+      sec.classList.toggle('hidden', vis === 0);
+      var c = sec.querySelector('.count');
+      if (c) c.textContent = q ? vis + ' / ' + sec.getAttribute('data-total') : sec.getAttribute('data-total');
+      found += vis;
+    });
+    var empty = $('emptyMsg');
+    if (empty) empty.classList.toggle('hidden', found > 0);
+    Array.prototype.forEach.call(chipsEl.querySelectorAll('.chip'), function (chip) {
+      var sec = document.getElementById(chip.getAttribute('href').slice(1));
+      chip.classList.toggle('hidden', !sec || sec.classList.contains('hidden'));
+    });
+  }
+
+  /* ---------------- status / toast ---------------- */
+  function setStatus(mode, text) {
+    statusEl.className = 'status ' + mode;
+    statusText.textContent = text;
+  }
+  var toastTimer = null;
+  function toast() {
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 6000);
+  }
+  function ago(ms) {
+    var s = Math.max(0, Math.round(ms / 1000));
+    if (s < 5) return 'עכשיו';
+    if (s < 60) return 'לפני ' + s + ' שניות';
+    var m = Math.round(s / 60);
+    if (m < 60) return 'לפני ' + m + ' דק׳';
+    return 'לפני ' + Math.round(m / 60) + ' שעות';
+  }
+  function leftText(ms) {
+    var m = Math.max(0, Math.round(ms / 60000));
+    if (m >= 60) {
+      var h = Math.floor(m / 60);
+      var rest = m % 60;
+      var hText = h === 1 ? 'שעה' : (h === 2 ? 'שעתיים' : h + ' שעות');
+      return rest ? hText + ' ו־' + rest + ' דק׳' : hText;
+    }
+    if (m >= 1) return m + ' דק׳';
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    return s + ' שניות';
+  }
+
+  /* ---------------- data ---------------- */
+  function loadCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var m = JSON.parse(raw);
+      if (!m || !m.items || !m.items.length) return null;
+      return m;
+    } catch (e) { return null; }
+  }
+  function saveCache(model) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(model)); } catch (e) {}
+  }
+
+  function fetchShop(manual) {
+    if (state.embedded) return;
+    if (state.busy) return;
+    state.busy = true;
+    refreshEl.classList.add('spin');
+    setStatus('loading', 'בודק עדכונים…');
+    nextEl.textContent = '';
+
+    var ctrl = new AbortController();
+    var timeout = setTimeout(function () { ctrl.abort(); }, 30000);
+
+    fetch(API + '&_=' + Date.now(), { cache: 'no-store', signal: ctrl.signal })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (json) {
+        if (!json || json.status !== 200 || !json.data || !json.data.entries) {
+          throw new Error('bad payload');
+        }
+        var model = buildModel(json.data);
+        var changed = !!state.renderedHash && model.hash !== state.renderedHash;
+        saveCache(model);
+        state.lastOk = Date.now();
+        state.error = null;
+        render(model, { changed: changed });
+        state.nextCheckAt = Date.now() + POLL_MS;
+      })
+      .catch(function (err) {
+        state.error = err;
+        if (state.model) {
+          setStatus('err', 'אין חיבור — מציג נתונים אחרונים');
+        } else {
+          setStatus('err', 'לא הצלחתי לטעון את השופ — מנסה שוב');
+          app.innerHTML = '<div class="empty">לא הצלחתי לטעון את השופ.<br>בודק שוב בעוד חצי שעה…</div>';
+        }
+        state.nextCheckAt = Date.now() + RETRY_MS;
+      })
+      .then(function () {
+        clearTimeout(timeout);
+        state.busy = false;
+        refreshEl.classList.remove('spin');
+      });
+  }
+
+  /* ---------------- zoom ---------------- */
+  function setZoom(z) {
+    state.zoom = z;
+    document.documentElement.style.setProperty('--zoom', String(z / 100));
+    try { localStorage.setItem(ZOOM_KEY, String(z)); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zoom]'), function (b) {
+      b.classList.toggle('active', Number(b.getAttribute('data-zoom')) === z);
+    });
+  }
+
+  /* ---------------- tick ---------------- */
+  function tick() {
+    if (!state.busy && state.nextCheckAt && Date.now() >= state.nextCheckAt) {
+      fetchShop(false);
+    }
+    if (state.updatedAt && Date.now() - state.updatedAt > 8000) {
+      state.updatedAt = 0;
+      statusEl.className = 'status ok';
+    }
+    if (state.busy) {
+      nextEl.textContent = 'בודק עכשיו…';
+    } else if (state.nextCheckAt) {
+      var left = state.nextCheckAt - Date.now();
+      nextEl.textContent = 'בדיקה אוטומטית בעוד ' + leftText(left);
+    }
+    if (state.lastOk && !state.busy && !state.error) {
+      var base = 'מעודכן · נבדק ' + ago(Date.now() - state.lastOk);
+      if (!statusEl.classList.contains('updated')) statusText.textContent = base;
+    }
+  }
+
+  /* ---------------- events ---------------- */
+  searchEl.addEventListener('input', function (e) {
+    state.filter = e.target.value.trim().toLowerCase();
+    applyFilter();
+  });
+  refreshEl.addEventListener('click', function () { fetchShop(true); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-zoom]'), function (b) {
+    b.addEventListener('click', function () { setZoom(Number(b.getAttribute('data-zoom'))); });
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && !state.busy && Date.now() - state.lastOk > POLL_MS) {
+      fetchShop(false);
+    }
+  });
+  window.addEventListener('focus', function () {
+    if (!state.busy && Date.now() - state.lastOk > POLL_MS) fetchShop(false);
+  });
+
+  /* ---------------- boot ---------------- */
+  var savedZoom = null;
+  try { savedZoom = Number(localStorage.getItem(ZOOM_KEY)); } catch (e) {}
+  setZoom(savedZoom && savedZoom >= 40 && savedZoom <= 130 ? savedZoom : 80);
+
+  var embedded = window.__SHOP_MODEL__ || null;
+
+  if (embedded && embedded.items && embedded.items.length) {
+    // גרסה סטטית שמתעדכנת בשרת (אתר hosted) — אין צורך למשוך מהדפדפן
+    state.embedded = true;
+    render(embedded, {});
+    state.lastOk = Date.now();
+    $('status').className = 'status ok';
+    statusText.textContent = 'מעודכן · עודכן ' + ago(Date.now() - (embedded.savedAt || Date.now()));
+    nextEl.textContent = 'מתעדכן אוטומטית כל 3 שעות';
+    refreshEl.title = 'טען גרסה מעודכנת';
+    refreshEl.addEventListener('click', function (e) {
+      e.preventDefault();
+      state.nextCheckAt = 0;
+      refreshEl.classList.add('spin');
+      setTimeout(function () { location.reload(); }, 120);
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && !state.busy && Date.now() - state.lastOk > POLL_MS) {
+        location.reload();
+      }
+    });
+    setInterval(function () {
+      if (state.lastOk) statusText.textContent = 'מעודכן · עודכן ' + ago(Date.now() - state.lastOk);
+    }, 30000);
+    window.__shopApp = { state: state, refresh: function () { location.reload(); }, rerender: function () { render(state.model, {}); } };
+    return;
+  }
+
+  var cached = loadCache();
+  if (cached) {
+    render(cached, { fromCache: true });
+  }
+
+  fetchShop(false);
+  setInterval(tick, 1000);
+
+  // debug hook (used for verification, harmless)
+  window.__shopApp = {
+    state: state,
+    refresh: function () { fetchShop(true); },
+    rerender: function () { if (state.model) render(state.model, {}); }
+  };
+})();
+</script>
+</body>
+</html>
