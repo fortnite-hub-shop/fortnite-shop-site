@@ -24,6 +24,12 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Check API
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" "https://fortnite-api.com/v2/shop?language=en")
+          echo "fortnite-api HTTP $code"
+          test "$code" = "200"
+
       - name: Build page
         run: node build.cjs
 
