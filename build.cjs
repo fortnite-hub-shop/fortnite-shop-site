@@ -102,17 +102,55 @@ function sectionOf(e) {
   return 'other';
 }
 
+function galleryOf(e) {
+  const out = [], seen = {};
+  function add(u, l) {
+    if (!u || seen[u] || out.length >= 14) return;
+    seen[u] = 1;
+    out.push({ u, l: l || 'תמונה' });
+  }
+  const it = e.brItems && e.brItems[0];
+  if (it && it.images) {
+    add(it.images.featured, 'פוזה');
+    add(it.images.icon, 'אייקון');
+  }
+  if (e.newDisplayAsset && e.newDisplayAsset.renderImages) {
+    e.newDisplayAsset.renderImages.forEach(r => { if (r && r.image) add(r.image, 'רנדר'); });
+  }
+  if (it && it.variants) {
+    it.variants.forEach(v => (v.options || []).forEach(o => add(o.image, 'סטייל · ' + (o.name || v.channel || ''))));
+  }
+  if (it && it.images) {
+    if (it.images.lego) add(it.images.lego.large || it.images.lego.small, 'LEGO');
+    if (it.images.bean) add(it.images.bean.large || it.images.bean.small, 'בין');
+  }
+  if (e.bundle && e.bundle.image) add(e.bundle.image, 'באנדל');
+  const car = e.cars && e.cars[0];
+  if (car && car.images) { add(car.images.large, 'גדול'); add(car.images.small, 'קטן'); }
+  const ins = e.instruments && e.instruments[0];
+  if (ins && ins.images) { add(ins.images.large, 'גדול'); add(ins.images.small, 'קטן'); }
+  if (e.tracks && e.tracks[0]) add(e.tracks[0].albumArt, 'עטיפה');
+  return out;
+}
+
 function buildModel(data) {
   const items = [];
   let deals = 0;
   data.entries.forEach(e => {
     const img = imageOf(e);
     if (!img) return;
+    const it = e.brItems && e.brItems[0];
     const item = {
       n: nameOf(e), s: subOf(e), i: img, c: colorOf(e),
       p: e.finalPrice || 0, r: e.regularPrice || 0,
       ne: !!(e.banner && /new/i.test(e.banner.value || '')),
-      bu: !!e.bundle, sec: sectionOf(e)
+      bu: !!e.bundle, sec: sectionOf(e),
+      d: (it && it.description) || '',
+      ra: (it && it.rarity && it.rarity.displayValue) || '',
+      se: (it && it.series && it.series.displayValue) || '',
+      st: (it && it.set && it.set.name) || '',
+      g: galleryOf(e),
+      _i: items.length
     };
     if (item.r > item.p) deals++;
     items.push(item);
