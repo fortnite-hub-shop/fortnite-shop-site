@@ -671,21 +671,29 @@
     statusText.textContent = 'מעודכן · עודכן ' + ago(Date.now() - (embedded.savedAt || Date.now()));
     nextEl.textContent = 'מתעדכן אוטומטית כל 3 שעות';
     refreshEl.title = 'טען גרסה מעודכנת';
+    function hardReload() {
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set('t', String(Date.now()));
+        location.replace(u.toString());
+      } catch (e) {
+        location.reload();
+      }
+    }
     refreshEl.addEventListener('click', function (e) {
       e.preventDefault();
-      state.nextCheckAt = 0;
       refreshEl.classList.add('spin');
-      setTimeout(function () { location.reload(); }, 120);
+      setTimeout(hardReload, 120);
     });
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible' && !state.busy && Date.now() - state.lastOk > POLL_MS) {
-        location.reload();
+        hardReload();
       }
     });
     setInterval(function () {
       if (state.lastOk) statusText.textContent = 'מעודכן · עודכן ' + ago(Date.now() - state.lastOk);
     }, 30000);
-    window.__shopApp = { state: state, refresh: function () { location.reload(); }, rerender: function () { render(state.model, {}); } };
+    window.__shopApp = { state: state, refresh: hardReload, rerender: function () { render(state.model, {}); } };
     return;
   }
 
