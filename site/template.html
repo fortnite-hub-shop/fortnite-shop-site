@@ -254,6 +254,15 @@
   .m-thumb.on { border-color: var(--cyan); background: rgba(79,227,228,.16); }
   .m-hint { margin-top: auto; font-size: 11.5px; color: #6f7f9f; display: flex; justify-content: space-between; gap: 8px; }
   .m-zoomtag { font-size: 11.5px; color: #9fe9ff; }
+  .m-video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+  .m-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .m-act {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #dbe7ff;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    padding: 6px 12px; border-radius: 999px; transition: .15s;
+  }
+  .m-act:hover { background: rgba(79,227,228,.15); border-color: rgba(79,227,228,.45); }
+  .m-act.on { background: var(--cyan); border-color: var(--cyan); color: #04222a; font-weight: 700; }
 
   @media (max-width: 900px) {
     .topbar-inner, .wrap { padding-left: 16px; padding-right: 16px; }
@@ -327,6 +336,7 @@
     <button class="m-nav next" id="mNext" aria-label="הפריט הבא">‹</button>
     <div class="m-stage" id="mStage">
       <img id="mImg" alt="" draggable="false">
+      <iframe id="mVideo" class="m-video" hidden allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="וידאו שואוקייס"></iframe>
     </div>
     <div class="m-side">
       <div class="m-top" id="mTop"></div>
@@ -336,8 +346,9 @@
       <p id="mDesc"></p>
       <div class="m-price" id="mPrice"></div>
       <div class="m-thumbs" id="mThumbs"></div>
+      <div class="m-actions" id="mActions"></div>
       <div class="m-hint">
-        <span>גרור לסיבוב · גלגלת לזום · לחיצה כפולה לאיפוס</span>
+        <span>גרור על הפריט כדי לסובב · גלגלת לזום · לחיצה כפולה לאיפוס</span>
         <span class="m-zoomtag" id="mZoomLabel">100%</span>
       </div>
     </div>
@@ -554,6 +565,7 @@
         ra: (it && it.rarity && it.rarity.displayValue) || '',
         se: (it && it.series && it.series.displayValue) || '',
         st: (it && it.set && it.set.name) || '',
+        y: (it && it.showcaseVideo) || '',
         g: galleryOf(e)
       };
       item._i = items.length;
@@ -669,9 +681,14 @@
   /* ---------------- item modal ---------------- */
   var modalEl = $('modal');
   var mImg = $('mImg');
+  var mVideo = $('mVideo');
   var mStage = $('mStage');
   var mThumbs = $('mThumbs');
-  var mState = { list: [], pos: 0, zoom: 1, rx: 0, ry: 0, panX: 0, panY: 0, drag: null };
+  var mActions = $('mActions');
+  var mState = {
+    list: [], pos: 0, zoom: 1, rx: 0, ry: 0, panX: 0, panY: 0,
+    drag: null, gallery: [], gi: 0, spin: null, video: false, yt: ''
+  };
 
   function visibleIdx() {
     var out = [];
@@ -690,18 +707,66 @@
       'translate(' + mState.panX + 'px,' + mState.panY + 'px) scale(' + mState.zoom + ')';
   }
 
+  function stopSpin() {
+    if (mState.spin) { clearInterval(mState.spin); mState.spin = null; }
+    var b = $('mSpinBtn');
+    if (b) b.classList.remove('on');
+  }
+
+  function stopVideo() {
+    mState.video = false;
+    mVideo.hidden = true;
+    mVideo.removeAttribute('src');
+    mImg.hidden = false;
+    var b = $('mVideoBtn');
+    if (b) b.classList.remove('on');
+  }
+
   function resetView() {
+    stopSpin();
+    stopVideo();
     mState.zoom = 1; mState.rx = 0; mState.ry = 0; mState.panX = 0; mState.panY = 0;
     applyImg();
     var z = $('mZoomLabel');
     if (z) z.textContent = '100%';
   }
 
-  function setThumb(url) {
-    mImg.src = url;
-    Array.prototype.forEach.call(mThumbs.children, function (b) {
-      b.classList.toggle('on', b.getAttribute('data-url') === url);
+  function frame(i) {
+    var g = mState.gallery;
+    if (!g || !g.length) return;
+    mState.gi = ((i % g.length) + g.length) % g.length;
+    stopVideo();
+    mImg.src = g[mState.gi].u;
+    Array.prototype.forEach.call(mThumbs.children, function (b, k) {
+      b.classList.toggle('on', k === mState.gi);
     });
+  }
+
+  function step(d) {
+    frame(mState.gi + d);
+  }
+
+  function toggleSpin() {
+    if (mState.spin) { stopSpin(); return; }
+    if (mState.gallery.length < 2) return;
+    frame(mState.gi);
+    mState.spin = setInterval(function () { step(1); }, 620);
+    var b = $('mSpinBtn');
+    if (b) b.classList.add('on');
+  }
+
+  function toggleVideo() {
+    if (!mState.yt) return;
+    if (mState.video) { stopVideo(); return; }
+    stopSpin();
+    var id = encodeURIComponent(mState.yt);
+    mVideo.src = 'https://www.youtube-nocookie.com/embed/' + id +
+      '?autoplay=1&mute=1&loop=1&playlist=' + id + '&rel=0&modestbranding=1&playsinline=1';
+    mVideo.hidden = false;
+    mImg.hidden = true;
+    mState.video = true;
+    var b = $('mVideoBtn');
+    if (b) b.classList.add('on');
   }
 
   function fillModal() {
@@ -735,12 +800,20 @@
     $('mPrice').innerHTML = '<span class="coin"></span><span class="now">' + fmt(it.p) + '</span>' +
       (sale ? '<span class="was">' + fmt(it.r) + '</span><span class="m-badge sale">-' + pct + '%</span>' : '');
 
+    mState.yt = it.y || '';
     var g = (it.g && it.g.length) ? it.g : [{ u: it.i, l: 'תמונה' }];
-    mThumbs.innerHTML = g.map(function (x) {
-      return '<button class="m-thumb" data-url="' + esc(x.u) + '" title="' + esc(x.l) + '">' +
+    mState.gallery = g;
+
+    mThumbs.innerHTML = g.map(function (x, k) {
+      return '<button class="m-thumb" data-k="' + k + '" title="' + esc(x.l) + '">' +
         '<img loading="lazy" src="' + esc(x.u) + '" alt=""><span>' + esc(x.l) + '</span></button>';
     }).join('');
-    setThumb(g[0].u);
+    frame(0);
+
+    var acts = [];
+    if (g.length > 1) acts.push('<button class="m-act" id="mSpinBtn" title="סיבוב אוטומטי בין כל הזוויות">↻ סיבוב אוטומטי</button>');
+    if (mState.yt) acts.push('<button class="m-act" id="mVideoBtn" title="וידאו שואוקייס רשמי">▶ וידאו 360°</button>');
+    mActions.innerHTML = acts.join('');
 
     var many = mState.list.length > 1;
     $('mPrev').style.visibility = many ? '' : 'hidden';
@@ -763,6 +836,8 @@
   }
 
   function closeModal() {
+    stopSpin();
+    stopVideo();
     modalEl.classList.remove('open');
     document.documentElement.classList.remove('no-scroll');
     mImg.removeAttribute('src');
@@ -796,7 +871,16 @@
 
   mThumbs.addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('.m-thumb') : null;
-    if (b) setThumb(b.getAttribute('data-url'));
+    if (!b) return;
+    stopSpin();
+    frame(Number(b.getAttribute('data-k')));
+  });
+
+  mActions.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.m-act') : null;
+    if (!b) return;
+    if (b.id === 'mSpinBtn') toggleSpin();
+    else if (b.id === 'mVideoBtn') toggleVideo();
   });
 
   mStage.addEventListener('wheel', function (ev) {
@@ -809,28 +893,49 @@
   }, { passive: false });
 
   mStage.addEventListener('pointerdown', function (ev) {
-    if (mState.zoom <= 1) return;
-    mState.drag = { x: ev.clientX, y: ev.clientY, px: mState.panX, py: mState.panY };
+    if (mState.video) return;
+    stopSpin();
+    if (mState.zoom > 1) {
+      mState.drag = { mode: 'pan', x: ev.clientX, y: ev.clientY, px: mState.panX, py: mState.panY };
+    } else {
+      mState.drag = { mode: 'spin', x: ev.clientX };
+    }
     try { mStage.setPointerCapture(ev.pointerId); } catch (e) {}
   });
   mStage.addEventListener('pointermove', function (ev) {
-    if (mState.drag) {
-      mState.panX = mState.drag.px + (ev.clientX - mState.drag.x);
-      mState.panY = mState.drag.py + (ev.clientY - mState.drag.y);
-      applyImg();
+    var d = mState.drag;
+    if (d) {
+      if (d.mode === 'pan') {
+        mState.panX = d.px + (ev.clientX - d.x);
+        mState.panY = d.py + (ev.clientY - d.y);
+        applyImg();
+      } else {
+        var dx = ev.clientX - d.x;
+        mState.ry = Math.max(-38, Math.min(38, dx * 0.4));
+        applyImg();
+        if (Math.abs(dx) > 46) {
+          step(dx > 0 ? -1 : 1);
+          d.x = ev.clientX;
+        }
+      }
       return;
     }
-    if (mState.zoom > 1) return;
+    if (mState.zoom > 1 || mState.video) return;
     var r = mStage.getBoundingClientRect();
-    mState.ry = ((ev.clientX - r.left) / r.width - 0.5) * 18;
-    mState.rx = -((ev.clientY - r.top) / r.height - 0.5) * 14;
+    mState.ry = ((ev.clientX - r.left) / r.width - 0.5) * 16;
+    mState.rx = -((ev.clientY - r.top) / r.height - 0.5) * 12;
     applyImg();
   });
-  mStage.addEventListener('pointerup', function () { mState.drag = null; });
-  mStage.addEventListener('pointercancel', function () { mState.drag = null; });
-  mStage.addEventListener('pointerleave', function () {
+  function endDrag() {
+    var wasSpin = mState.drag && mState.drag.mode === 'spin';
     mState.drag = null;
-    if (mState.zoom <= 1) { mState.rx = 0; mState.ry = 0; applyImg(); }
+    if (wasSpin) { mState.rx = 0; mState.ry = 0; applyImg(); }
+  }
+  mStage.addEventListener('pointerup', endDrag);
+  mStage.addEventListener('pointercancel', endDrag);
+  mStage.addEventListener('pointerleave', function () {
+    endDrag();
+    if (mState.zoom <= 1 && !mState.video) { mState.rx = 0; mState.ry = 0; applyImg(); }
   });
   mStage.addEventListener('dblclick', resetView);
 
