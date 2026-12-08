@@ -149,6 +149,7 @@ function buildModel(data) {
       ra: (it && it.rarity && it.rarity.displayValue) || '',
       se: (it && it.series && it.series.displayValue) || '',
       st: (it && it.set && it.set.name) || '',
+      y: (it && it.showcaseVideo) || '',
       g: galleryOf(e),
       _i: items.length
     };
