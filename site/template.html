@@ -898,7 +898,7 @@
     if (mState.zoom > 1) {
       mState.drag = { mode: 'pan', x: ev.clientX, y: ev.clientY, px: mState.panX, py: mState.panY };
     } else {
-      mState.drag = { mode: 'spin', x: ev.clientX };
+      mState.drag = { mode: 'spin', x: ev.clientX, startGi: mState.gi, moved: 0 };
     }
     try { mStage.setPointerCapture(ev.pointerId); } catch (e) {}
   });
@@ -911,19 +911,25 @@
         applyImg();
       } else {
         var dx = ev.clientX - d.x;
-        mState.ry = Math.max(-38, Math.min(38, dx * 0.4));
-        applyImg();
-        if (Math.abs(dx) > 46) {
-          step(dx > 0 ? -1 : 1);
-          d.x = ev.clientX;
+        d.moved = dx;
+        // Fortnite-like turntable: map drag distance to gallery frames continuously
+        var g = mState.gallery;
+        if (g && g.length > 1) {
+          var stepPx = Math.max(28, Math.min(70, 420 / g.length));
+          var deltaFrames = Math.round(-dx / stepPx);
+          frame(d.startGi + deltaFrames);
         }
+        // tactile tilt while dragging
+        mState.ry = Math.max(-28, Math.min(28, dx * 0.18));
+        mState.rx = 0;
+        applyImg();
       }
       return;
     }
     if (mState.zoom > 1 || mState.video) return;
     var r = mStage.getBoundingClientRect();
-    mState.ry = ((ev.clientX - r.left) / r.width - 0.5) * 16;
-    mState.rx = -((ev.clientY - r.top) / r.height - 0.5) * 12;
+    mState.ry = ((ev.clientX - r.left) / r.width - 0.5) * 12;
+    mState.rx = -((ev.clientY - r.top) / r.height - 0.5) * 8;
     applyImg();
   });
   function endDrag() {
