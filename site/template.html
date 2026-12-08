@@ -348,7 +348,7 @@
       <div class="m-thumbs" id="mThumbs"></div>
       <div class="m-actions" id="mActions"></div>
       <div class="m-hint">
-        <span>גרור על הפריט כדי לסובב · גלגלת לזום · לחיצה כפולה לאיפוס</span>
+        <span>גרור שמאלה/ימינה לסיבוב הפריט · גלגלת לזום · לחיצה כפולה לאיפוס</span>
         <span class="m-zoomtag" id="mZoomLabel">100%</span>
       </div>
     </div>
@@ -812,7 +812,7 @@
 
     var acts = [];
     if (g.length > 1) acts.push('<button class="m-act" id="mSpinBtn" title="סיבוב אוטומטי בין כל הזוויות">↻ סיבוב אוטומטי</button>');
-    if (mState.yt) acts.push('<button class="m-act" id="mVideoBtn" title="וידאו שואוקייס רשמי">▶ וידאו 360°</button>');
+    if (mState.yt) acts.push('<button class="m-act" id="mVideoBtn" title="וידאו שואוקייס רשמי">▶ וידאו רשמי</button>');
     mActions.innerHTML = acts.join('');
 
     var many = mState.list.length > 1;
