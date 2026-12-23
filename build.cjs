@@ -150,6 +150,7 @@ function buildModel(data) {
       se: (it && it.series && it.series.displayValue) || '',
       st: (it && it.set && it.set.name) || '',
       y: (it && it.showcaseVideo) || '',
+      em: (function(){ const t=((it&&it.type&&it.type.value)||'').toLowerCase(); return t.includes('emote') || t.includes('dance'); })(),
       g: galleryOf(e),
       _i: items.length
     };
