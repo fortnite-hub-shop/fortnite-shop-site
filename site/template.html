@@ -158,6 +158,7 @@
   .badge.new { background: var(--cyan); color: #04222a; }
   .badge.sale { background: #ff5d7a; color: #2a0009; }
   .badge.bundle { background: rgba(255,255,255,.16); color: #fff; }
+  .badge.dance { background: #8b5cf6; color: #fff; box-shadow: 0 4px 12px rgba(139,92,246,.45); }
   .info { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 3px; min-height: 78px; }
   .name { font-size: 14px; font-weight: 600; line-height: 1.26; color: #fff; }
   .type { font-size: 11px; color: #8fa0c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -566,6 +567,7 @@
         se: (it && it.series && it.series.displayValue) || '',
         st: (it && it.set && it.set.name) || '',
         y: (it && it.showcaseVideo) || '',
+        em: (function(){ var t=((it&&it.type&&it.type.value)||'').toLowerCase(); return t.indexOf('emote')>=0 || t.indexOf('dance')>=0; })(),
         g: galleryOf(e)
       };
       item._i = items.length;
@@ -613,6 +615,7 @@
         if (it.ne) badges += '<span class="badge new">NEW</span>';
         if (sale) badges += '<span class="badge sale">-' + pct + '%</span>';
         if (it.bu) badges += '<span class="badge bundle">BUNDLE</span>';
+        if (it.em && it.y) badges += '<span class="badge dance">▶ ריקוד</span>';
         html.push(
           '<article class="card" style="--c:' + it.c + '" data-i="' + (it._i != null ? it._i : '') + '" tabindex="0" role="button" title="לחץ לצפייה מוגדלת" aria-label="' + esc(it.n) + ' — פתח תצוגה מוגדלת" data-search="' + esc((it.n + ' ' + it.s).toLowerCase()) + '">' +
             (badges ? '<div class="badges">' + badges + '</div>' : '') +
@@ -812,12 +815,15 @@
 
     var acts = [];
     if (g.length > 1) acts.push('<button class="m-act" id="mSpinBtn" title="סיבוב אוטומטי בין כל הזוויות">↻ סיבוב אוטומטי</button>');
-    if (mState.yt) acts.push('<button class="m-act" id="mVideoBtn" title="וידאו שואוקייס רשמי">▶ וידאו רשמי</button>');
+    if (mState.yt) acts.push('<button class="m-act" id="mVideoBtn" title="וידאו שואוקייס רשמי">' + (it.em ? '▶ נגן ריקוד' : '▶ וידאו רשמי') + '</button>');
     mActions.innerHTML = acts.join('');
 
     var many = mState.list.length > 1;
     $('mPrev').style.visibility = many ? '' : 'hidden';
     $('mNext').style.visibility = many ? '' : 'hidden';
+
+    // For emotes/dances, auto-show the showcase video so the dance is actually visible.
+    if (it.em && mState.yt) toggleVideo();
   }
 
   function openItem(i) {
